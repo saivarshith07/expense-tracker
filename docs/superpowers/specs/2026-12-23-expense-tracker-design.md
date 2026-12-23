@@ -22,7 +22,7 @@ It is a small private app for friends, not a commercial product. Friends should 
 
 ## Not in version one
 
-Splitting bills (each person enters only their own share), importing old expenses, budgets and alerts, repeating expenses, bank or UPI import, receipt scanning, family sharing, income and savings, payment method, search, adding expenses offline, a delete-account button.
+Splitting bills (each person enters only their own share), importing old expenses, budgets and alerts, repeating expenses, bank or UPI import, receipt scanning, family sharing, income and savings, payment method, adding expenses offline, a delete-account button.
 
 ## It has failed if
 
