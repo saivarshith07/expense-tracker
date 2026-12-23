@@ -1,0 +1,136 @@
+import { describe, expect, it, vi } from 'vitest'
+import { toCsv } from '../../src/domain/csv.ts'
+import { isValidPeriod, shiftPeriod, todayISO } from '../../src/domain/dates.ts'
+import { formatMoney, parseAmount } from '../../src/domain/money.ts'
+import { newId } from '../../src/domain/newId.ts'
+import {
+  compareWithLastMonth, monthTotals, recentCategories, summarise, yearAverage,
+} from '../../src/domain/summary.ts'
+import type { Expense, Ledger } from '../../src/domain/types.ts'
+
+let n = 0
+const spend = (categoryId: string, date: string, cents: number, more: Partial<Expense> = {}): Expense =>
+  ({ id: `e${n++}`, categoryId, date, cents, name: null, description: null, ...more })
+
+const ledger = (expenses: Expense[]): Ledger => ({
+  groups: [
+    { id: 'occ', name: 'Occasional', nowAndThen: true, position: 2 },
+    { id: 'ess', name: 'Essentials', nowAndThen: false, position: 0 },
+  ],
+  categories: [
+    { id: 'food', groupId: 'ess', name: 'Groceries', hidden: false },
+    { id: 'shoes', groupId: 'occ', name: 'Shoes', hidden: false },
+    { id: 'old', groupId: 'occ', name: 'Old', hidden: true },
+  ],
+  expenses,
+})
+
+describe('amounts', () => {
+  it.each([
+    ['450', 45000], ['12.5', 1250], ['1,250.50', 125050], ['1,25,000', 12500000],
+    ['12,50', 1250], ['1,250', 125000], [' 99 ', 9900], ['.5', 50], ['0.29', 29],
+  ])('reads %s', (text, cents) => expect(parseAmount(text)).toBe(cents))
+
+  it.each(['', '0', '-5', 'abc', '1.234', '1.2.3', '1,2,3', ',', '.', '99999999999', '1e5'])(
+    'refuses %j', (text) => expect(parseAmount(text)).toBeNull())
+
+  it('groups rupees the Indian way', () => expect(formatMoney(16769300, 'INR')).toBe('₹1,67,693'))
+
+  it('shows decimals only when there are some', () => {
+    expect(formatMoney(4200000, 'USD')).not.toContain('.00')
+    expect(formatMoney(1250, 'USD')).toContain('12.50')
+  })
+})
+
+describe('new ids', () => {
+  it('are valid and different without a secure address', () => {
+    vi.stubGlobal('crypto', { getRandomValues: crypto.getRandomValues.bind(crypto) })
+    const ids = [newId(), newId()]
+    vi.unstubAllGlobals()
+    for (const id of ids) expect(id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/)
+    expect(ids[0]).not.toBe(ids[1])
+  })
+})
+
+describe('dates', () => {
+  it('uses the day on this device', () =>
+    expect(todayISO(new Date(2026, 0, 1, 0, 5))).toBe('2026-01-01'))
+  it('moves across years', () => {
+    expect(shiftPeriod('2026-01', -1)).toBe('2025-12')
+    expect(shiftPeriod('2026-12', 1)).toBe('2027-01')
+    expect(shiftPeriod('2026', -1)).toBe('2025')
+  })
+  it('accepts only real periods', () => {
+    expect(['2026', '2026-12'].every(isValidPeriod)).toBe(true)
+    expect(['2026-13', '26', 'x', '', null].some(isValidPeriod)).toBe(false)
+  })
+})
+
+describe('summary', () => {
+  const data = ledger([
+    spend('food', '2026-12-01', 1000), spend('food', '2026-12-31', 500),
+    spend('shoes', '2026-12-18', 6500), spend('old', '2026-12-02', 100),
+    spend('food', '2026-11-30', 9999), spend('shoes', '2027-01-01', 7777),
+  ])
+
+  it('counts only the chosen month, including its first and last day', () => {
+    const s = summarise(data, '2026-12')
+    expect([s.cents, s.count, s.regularCents]).toEqual([8100, 4, 1500])
+    expect(s.groups.map((g) => [g.group.name, g.cents, g.count]))
+      .toEqual([['Essentials', 1500, 2], ['Occasional', 6600, 2]])
+  })
+  it('keeps hidden categories in the totals', () =>
+    expect(summarise(data, '2026-12').groups[1]!.categories.map((c) => c.category.name)).toEqual(['Shoes', 'Old']))
+  it('gives the last date across all time', () =>
+    expect(summarise(data, '2026-12').groups[1]!.categories[0]!.lastDate).toBe('2027-01-01'))
+  it('moves past expenses with their category', () => {
+    const moved = { ...data, categories: data.categories.map((c) => ({ ...c, groupId: 'ess' })) }
+    expect(summarise(moved, '2026-12').groups.map((g) => g.cents)).toEqual([8100, 0])
+  })
+  it('has no regular total when no group is now and then', () => {
+    const plain = { ...data, groups: data.groups.map((g) => ({ ...g, nowAndThen: false })) }
+    expect(summarise(plain, '2026-12').regularCents).toBeNull()
+  })
+  it('gives monthly totals that add up to the year', () => {
+    const totals = monthTotals(data.expenses, '2026')
+    expect([totals[10], totals[11]]).toEqual([9999, 8100])
+    expect(totals.reduce((a, b) => a + b)).toBe(summarise(data, '2026').cents)
+  })
+  it('offers recent categories without hidden ones', () =>
+    expect(recentCategories(data).map((c) => c.name)).toEqual(['Shoes', 'Groceries']))
+})
+
+describe('comparing with last month', () => {
+  const e = [spend('food', '2026-11-05', 1000), spend('food', '2026-11-28', 5000), spend('food', '2026-12-05', 1500)]
+  it('uses the same days for the current month', () =>
+    expect(compareWithLastMonth(e, '2026-12', '2026-12-23')).toBe(500))
+  it('uses whole months for past ones', () =>
+    expect(compareWithLastMonth(e, '2026-12', '2027-01-10')).toBe(-4500))
+  it('covers all of February on 31 March', () => {
+    const f = [spend('food', '2026-02-28', 1000), spend('food', '2026-03-31', 1000)]
+    expect(compareWithLastMonth(f, '2026-03', '2026-03-31')).toBe(0)
+  })
+  it('says nothing when last month is empty', () =>
+    expect(compareWithLastMonth(e, '2026-11', '2026-12-23')).toBeNull())
+})
+
+describe('yearly average', () => {
+  const e = [spend('food', '2026-10-05', 3000), spend('food', '2026-12-05', 3000)]
+  it('starts at the first month used', () => expect(yearAverage(e, '2026', '2026-12-23')).toBe(2000))
+  it('runs to December for past years', () =>
+    expect(yearAverage([spend('food', '2025-11-05', 3000)], '2025', '2026-03-01')).toBe(1500))
+  it('is a whole amount', () =>
+    expect(yearAverage([spend('food', '2025-10-05', 10000)], '2025', '2026-03-01')).toBe(3300))
+  it('is zero for an empty year', () => expect(yearAverage(e, '2024', '2026-12-23')).toBe(0))
+})
+
+describe('download', () => {
+  it('quotes text and defuses formulas', () => {
+    const csv = toCsv(ledger([spend('shoes', '2026-12-18', 650050,
+      { name: '=HYPERLINK("x")', description: 'Old pair, "worn" out' })]), 'INR')
+    expect(csv.split('\r\n')).toEqual([
+      'Date,Group,Category,Name,Description,Amount,Currency',
+      `2026-12-18,Occasional,Shoes,"'=HYPERLINK(""x"")","Old pair, ""worn"" out",6500.50,INR`,
+    ])
+  })
+})
