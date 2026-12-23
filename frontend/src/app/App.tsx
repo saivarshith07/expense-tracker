@@ -10,6 +10,7 @@ import { WelcomeScreen } from '../features/login/WelcomeScreen.tsx'
 import { GroupScreen } from '../features/reports/GroupScreen.tsx'
 import { MonthScreen } from '../features/reports/MonthScreen.tsx'
 import { YearScreen } from '../features/reports/YearScreen.tsx'
+import { SearchScreen } from '../features/search/SearchScreen.tsx'
 import { SettingsScreen } from '../features/settings/SettingsScreen.tsx'
 import { LedgerProvider } from '../state/LedgerContext.tsx'
 import { UndoProvider } from '../state/UndoContext.tsx'
@@ -45,6 +46,7 @@ export function App({ backend }: { backend: Backend }) {
                 <Route path="year/:period?" element={<YearScreen />} />
                 <Route path="group/:id/:period" element={<GroupScreen />} />
                 <Route path="expense/:id" element={<EditScreen />} />
+                <Route path="search" element={<SearchScreen />} />
                 <Route path="categories" element={<CategoriesScreen />} />
                 <Route path="settings" element={<SettingsScreen session={session} admin={start.admin} />} />
                 {start.admin && <Route path="friends" element={<FriendsScreen store={store} />} />}

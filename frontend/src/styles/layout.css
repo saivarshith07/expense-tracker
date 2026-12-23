@@ -13,6 +13,7 @@ small { display: block; font-size: .8125rem; font-weight: 400; color: var(--soft
   padding: calc(6px + env(safe-area-inset-top)) 8px 6px; background: var(--hero); color: var(--on-hero);
 }
 .brand { font-size: 1.125rem; font-weight: 700; letter-spacing: -.01em; }
+.topbar a.icon-button { border: 0; background: none; color: inherit; }
 .topbar :focus-visible, .summary:focus-visible { outline-color: var(--on-hero); outline-offset: -3px; }
 
 .shell main {
@@ -67,6 +68,11 @@ small { display: block; font-size: .8125rem; font-weight: 400; color: var(--soft
 }
 .undo-bar .undo { min-height: var(--tap); padding: 0 12px; border: 0; background: none; color: var(--toast-action); font-weight: 700; }
 .undo-bar :focus-visible { outline-color: var(--toast-action); }
+
+.search { position: relative; display: block; }
+.search .icon { position: absolute; left: 14px; top: 50%; width: 20px; height: 20px; margin-top: -10px; color: var(--soft); pointer-events: none; }
+.search input { padding-left: 44px; }
+.found { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-weight: 600; }
 
 .gate { display: grid; align-content: center; gap: 16px; min-height: 100dvh; max-width: 380px; margin: 0 auto; padding: 24px; }
 .gate h1 { font-size: 2.25rem; color: var(--main-ink); }

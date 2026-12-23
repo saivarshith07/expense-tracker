@@ -36,7 +36,7 @@ input, select, textarea {
 }
 ::placeholder { color: var(--soft); opacity: .75; font-weight: 400; }
 select { appearance: none; padding-right: 38px; background-image: var(--chevron); background-repeat: no-repeat; background-position: right 11px center; text-overflow: ellipsis; }
-input[type='date'] { appearance: none; }
+input[type='date'], input[type='search'] { appearance: none; }
 textarea { resize: vertical; }
 .amount { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }

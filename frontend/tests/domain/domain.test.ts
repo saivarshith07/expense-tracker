@@ -3,6 +3,7 @@ import { toCsv } from '../../src/domain/csv.ts'
 import { dayLabel, isValidPeriod, shiftPeriod, todayISO } from '../../src/domain/dates.ts'
 import { currencySymbol, formatMoney, parseAmount } from '../../src/domain/money.ts'
 import { newId } from '../../src/domain/newId.ts'
+import { searchExpenses } from '../../src/domain/search.ts'
 import {
   compareWithLastMonth, monthTotals, newestFirst, pastNames, recentCategories, summarise, yearAverage,
 } from '../../src/domain/summary.ts'
@@ -60,6 +61,43 @@ describe('order and signs', () => {
   })
   it.each([['INR', '₹'], ['USD', '$'], ['EUR', '€']])('shows %s as %s', (currency, sign) =>
     expect(currencySymbol(currency)).toBe(sign))
+})
+
+describe('search', () => {
+  const ledger: Ledger = {
+    groups: [{ id: 'g1', name: 'Lifestyle', nowAndThen: false, position: 0 }],
+    categories: [{ id: 'c1', groupId: 'g1', name: 'Restaurants', hidden: false }],
+    expenses: [
+      { id: 'a', categoryId: 'c1', cents: 86000, date: '2026-12-01', name: 'Dinner with Ravi', description: null },
+      { id: 'b', categoryId: 'c1', cents: 125050, date: '2026-11-01', name: null, description: 'Team lunch' },
+      { id: 'c', categoryId: 'gone', cents: 8600, date: '2026-10-01', name: 'Chai', description: null },
+    ],
+  }
+  const find = (query: string) => searchExpenses(ledger, query).map((e) => e.id)
+
+  it('looks in the name, category, group and description, whatever the capitals', () => {
+    expect(find('DINNER')).toEqual(['a'])
+    expect(find('restaurants')).toEqual(['a', 'b'])
+    expect(find('lifestyle')).toEqual(['a', 'b'])
+    expect(find('team')).toEqual(['b'])
+  })
+  it('needs every word to match', () => {
+    expect(find('dinner ravi')).toEqual(['a'])
+    expect(find('dinner lunch')).toEqual([])
+  })
+  it('finds an amount exactly or by its whole part, not by a few of its digits', () => {
+    expect(find('860')).toEqual(['a'])
+    expect(find('86')).toEqual(['c'])
+    expect(find('1,250.50')).toEqual(['b'])
+    expect(find('1250')).toEqual(['b'])
+    expect(find('1250.75')).toEqual([])
+  })
+  it('finds nothing for an empty search, and survives an expense whose category is gone', () => {
+    expect(find('   ')).toEqual([])
+    expect(find('chai')).toEqual(['c'])
+    // A word is found inside longer ones too.
+    expect(find('tea')).toEqual(['b'])
+  })
 })
 
 describe('day headings and name suggestions', () => {

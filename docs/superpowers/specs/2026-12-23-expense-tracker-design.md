@@ -95,7 +95,9 @@ This month
 
 **Edit expense.** Opened by tapping an expense. Delete sits beside the title. On a phone the save button stays pinned to the bottom of the screen, on the home page too. There is no Cancel: the back link does that.
 
-**Menu.** Add expense, then Reports (By month, By year), then Manage (Categories, Friends for the admin, Settings). Log out sits at the bottom, and in Settings too. A drawer behind a menu button on a phone, always in view on a wide screen.
+**Search.** Its own page, one tap away from a magnifier that is always in the top bar on a phone, and in the menu. It looks through every expense, not only this month, and says how many match and what they add up to. Every word typed must match: in the name, category, group or description, or as the amount (exactly, or as its whole part, so "1250" finds 1,250.50). The search is kept in the address, so coming back from an expense returns to the same results.
+
+**Menu.** Add expense and Search, then Reports (By month, By year), then Manage (Categories, Friends for the admin, Settings). Log out sits at the bottom, and in Settings too. A drawer behind a menu button on a phone, always in view on a wide screen.
 
 **Going back.** Every page except the home page starts with a back link that names where it leads: reports, Categories and Settings lead home, a group leads to its month or year, Friends leads to Settings, and an expense returns to the list it was opened from.
 

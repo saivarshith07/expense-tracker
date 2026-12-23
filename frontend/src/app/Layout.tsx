@@ -12,7 +12,7 @@ type Item = { to: string; icon: IconName; label: string }
 type Section = { title?: string; items: Item[] }
 
 const sections = (admin: boolean): Section[] => [
-  { items: [{ to: '/', icon: 'plus', label: 'Add expense' }] },
+  { items: [{ to: '/', icon: 'plus', label: 'Add expense' }, { to: '/search', icon: 'search', label: 'Search' }] },
   { title: 'Reports', items: [{ to: '/month', icon: 'month', label: 'By month' }, { to: '/year', icon: 'year', label: 'By year' }] },
   {
     title: 'Manage',
@@ -66,7 +66,9 @@ export function Layout({ admin, session }: { admin: boolean; session: Session })
           aria-expanded={menuOpen} aria-controls="menu" onClick={() => setMenuOpen(true)}>
           <Icon name="menu" />
         </button>
-        <span className="brand">Expenses</span>
+        <span className="brand grow">Expenses</span>
+        {/* Always in reach, because the lists it searches sit below the form on a phone. */}
+        <NavLink to="/search" className="icon-button" aria-label="Search expenses"><Icon name="search" /></NavLink>
       </header>
       <div className="backdrop" onClick={close} />
       <nav id="menu" ref={menu} className="menu" aria-label="Main">
