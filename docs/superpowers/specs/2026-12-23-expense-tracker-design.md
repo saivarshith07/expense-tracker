@@ -103,7 +103,7 @@ This month
 
 **Category icons.** Each category shows an icon picked from its name (fuel, food, groceries and so on), so a person's own categories get one too. Names that match nothing get a wallet.
 
-**Look.** Blue and white ("look A", chosen by the owner from three), with the Figtree typeface bundled in the site. Follows the device's light or dark setting.
+**Look.** Blue and white ("look A", chosen by the owner from three), with the Figtree typeface bundled in the site. Follows the device's light or dark setting, unless the person picks Light or Dark under Settings, Appearance. That choice is remembered on the device, not in their account.
 
 - The "Recent" shortcuts under Category are the last three different categories used, outlined and on one line so they don't read as more group pills. **(call)**
 - "+ New category" adds a category, not a group. It asks only for a name and one of the existing groups, without leaving the screen, then selects the new category.

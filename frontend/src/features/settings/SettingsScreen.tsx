@@ -7,6 +7,7 @@ import { useSubmit } from '../../state/useSubmit.ts'
 import { Field } from '../../ui/Field.tsx'
 import { Icon } from '../../ui/Icon.tsx'
 import { ErrorNote } from '../../ui/Message.tsx'
+import { AppearanceSetting } from './AppearanceSetting.tsx'
 import { CurrencySelect } from './CurrencySelect.tsx'
 import { downloadText } from './download.ts'
 
@@ -25,6 +26,7 @@ export function SettingsScreen({ session, admin }: { session: Session; admin: bo
         </Field>
         <p className="muted">Changes the symbol only. Amounts are not converted.</p>
       </section>
+      <AppearanceSetting />
       <ul className="rows">
         {admin && (
           <li>

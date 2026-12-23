@@ -6,10 +6,14 @@ import { connect } from './data/backend.ts'
 import '@fontsource-variable/figtree/index.css'
 import './styles/index.css'
 import { registerSW } from 'virtual:pwa-register'
+import { applyTheme, readTheme } from './ui/theme.ts'
 
 // The app is kept on the device so it opens fast. This switches to a newly published
 // version as soon as it has downloaded, instead of only on the visit after.
 registerSW({ immediate: true })
+
+// Before anything is drawn, so a chosen look doesn't flash the other one first.
+applyTheme(readTheme())
 
 const root = createRoot(document.getElementById('root')!)
 
