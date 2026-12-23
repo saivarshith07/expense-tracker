@@ -89,7 +89,9 @@ This month
 - Group and Category are separate (asked for by the owner). Group is a row of pills, because a handful of groups is quicker to tap than to open a list for. It only shortens the category list and the shortcuts. None is chosen at first, which lists everything, so a category can still be picked in one step, which selects its group. Tapping the chosen group again clears it. "+ New group" beside the pills adds a group without leaving the form and selects it (the owner first wanted group creation kept off this form, then asked for it here on 2026-12-23). Choosing another group clears a category that isn't in it.
 - Category opens a list with icons: from the bottom on a phone, in the middle on a wide screen. A list of eight or more can be searched. Editing an expense uses the same form.
 
-**Edit expense.** Opened by tapping an expense, which shows a pencil to say so. Delete sits beside the title and asks first. On a phone the save button stays pinned to the bottom of the screen, on the home page too. There is no Cancel: the back link does that.
+**Expense rows.** Tapping a row opens it for editing, and a pencil says so. A bin at the end of the row deletes it in place, after asking with the name and amount (asked for by the owner).
+
+**Edit expense.** Opened by tapping an expense. Delete sits beside the title and asks first. On a phone the save button stays pinned to the bottom of the screen, on the home page too. There is no Cancel: the back link does that.
 
 **Menu.** Add expense, then Reports (By month, By year), then Manage (Categories, Friends for the admin, Settings). Log out sits at the bottom, and in Settings too. A drawer behind a menu button on a phone, always in view on a wide screen.
 
@@ -165,7 +167,7 @@ Rules:
 ## Running it
 
 - Every push to the main branch runs the tests, then publishes to GitHub Pages.
-- The site can be installed on a phone's home screen. It needs internet to load and save data, and says so clearly when offline.
+- The site can be installed on a phone's home screen. It is kept on the device so it opens fast, and reloads itself once when a newly published version has downloaded. It needs internet to load and save data, and says so clearly when offline.
 - **Pausing.** Supabase pauses free projects after about a week of low activity. A scheduled GitHub job makes a small real database request twice a week. This helps but is not a guarantee: GitHub turns off scheduled jobs in public repos after 60 days without repo activity. The README explains how to turn the job on again and resume a paused project. No data is lost when a project pauses.
 - **Backups.** Supabase's free plan has none. The CSV download is each person's own backup: date, group, category, name, description, amount, currency.
 - Free plan limits checked on 2026-12-23: 500 MB database, 2 active projects.

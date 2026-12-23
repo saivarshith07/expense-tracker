@@ -44,6 +44,34 @@ describe('home', () => {
     ])
   })
 
+  it('deletes an expense from its row, asking first', async () => {
+    const { user, state, spend, open } = await openApp()
+    await spend('Groceries', 10000, { name: 'Weekly shop' })
+    await spend('Shoes', 6500)
+    open()
+    await user.click(await screen.findByRole('button', { name: 'Delete Weekly shop' }))
+    expect(screen.getByText('Delete Weekly shop, $100? This can’t be undone.')).toBeVisible()
+    await user.click(button('Keep'))
+    expect(state.ledger.expenses).toHaveLength(2)
+    await user.click(button('Delete Weekly shop'))
+    await user.click(button('Delete'))
+    await waitFor(() => expect(total()).toHaveTextContent('$65'))
+    expect(thisMonth().getAllByRole('link').map((row) => row.textContent)).toEqual([expect.stringContaining('Shoes')])
+    expect(state.ledger.expenses).toHaveLength(1)
+  })
+
+  it('keeps the row and says why when deleting fails', async () => {
+    const { user, state, store, spend, open } = await openApp()
+    await spend('Shoes', 6500)
+    store.deleteExpense = vi.fn(async () => { throw new StoreError('offline') })
+    open()
+    await user.click(await screen.findByRole('button', { name: 'Delete Shoes' }))
+    await user.click(button('Delete'))
+    expect(await screen.findByRole('alert')).toHaveTextContent(/offline/)
+    expect(thisMonth().getAllByRole('link')).toHaveLength(1)
+    expect(state.ledger.expenses).toHaveLength(1)
+  })
+
   it('leaves an expense from an earlier month out of this month', async () => {
     const { spend, open } = await openApp()
     await spend('Groceries', 5000, { date: '2020-01-15' })

@@ -88,7 +88,7 @@ small { display: block; font-size: .8125rem; font-weight: 400; color: var(--soft
 }
 @media (hover: hover) {
   .menu a:hover, .menu-foot button:hover { background: var(--sunk); }
-  a.row:hover, button.row:hover, .months a:hover { background: var(--sunk); }
+  a.row:hover, button.row:hover, .months a:hover, .purchase .open:hover { background: var(--sunk); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .backdrop { transition: opacity .2s, visibility 0s .2s; }

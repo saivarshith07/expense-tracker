@@ -5,6 +5,11 @@ import { ErrorBoundary } from './app/ErrorBoundary.tsx'
 import { connect } from './data/backend.ts'
 import '@fontsource-variable/figtree/index.css'
 import './styles/index.css'
+import { registerSW } from 'virtual:pwa-register'
+
+// The app is kept on the device so it opens fast. This switches to a newly published
+// version as soon as it has downloaded, instead of only on the visit after.
+registerSW({ immediate: true })
 
 const root = createRoot(document.getElementById('root')!)
 

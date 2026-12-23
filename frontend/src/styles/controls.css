@@ -15,6 +15,7 @@ button:disabled { opacity: .6; cursor: progress; }
 .icon { width: 22px; height: 22px; flex: none; }
 .icon-button { display: grid; place-items: center; width: var(--tap); height: var(--tap); padding: 0; color: var(--ink); border-radius: 50%; }
 button.icon-button { border: 0; background: none; color: inherit; }
+button.icon-button.danger { color: var(--bad); }
 a.icon-button { background: var(--surface); border: 1px solid var(--line); }
 :focus-visible { outline: 3px solid var(--main-ink); outline-offset: 2px; }
 main:focus { outline: none; }
