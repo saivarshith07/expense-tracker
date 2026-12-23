@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest'
 import { toCsv } from '../../src/domain/csv.ts'
 import { isValidPeriod, shiftPeriod, todayISO } from '../../src/domain/dates.ts'
-import { formatMoney, parseAmount } from '../../src/domain/money.ts'
+import { currencySymbol, formatMoney, parseAmount } from '../../src/domain/money.ts'
 import { newId } from '../../src/domain/newId.ts'
 import {
-  compareWithLastMonth, monthTotals, recentCategories, summarise, yearAverage,
+  compareWithLastMonth, monthTotals, newestFirst, recentCategories, summarise, yearAverage,
 } from '../../src/domain/summary.ts'
 import type { Expense, Ledger } from '../../src/domain/types.ts'
 
@@ -50,6 +50,16 @@ describe('new ids', () => {
     for (const id of ids) expect(id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/)
     expect(ids[0]).not.toBe(ids[1])
   })
+})
+
+describe('order and signs', () => {
+  it('puts the latest date first and, within a day, what was added last', () => {
+    const on = (id: string, date: string) => ({ id, date, categoryId: 'c', cents: 1, name: null, description: null })
+    const added = [on('z', '2026-12-02'), on('a', '2026-12-05'), on('m', '2026-12-05'), on('b', '2026-12-05')]
+    expect(newestFirst(added).map((e) => e.id)).toEqual(['b', 'm', 'a', 'z'])
+  })
+  it.each([['INR', '₹'], ['USD', '$'], ['EUR', '€']])('shows %s as %s', (currency, sign) =>
+    expect(currencySymbol(currency)).toBe(sign))
 })
 
 describe('dates', () => {

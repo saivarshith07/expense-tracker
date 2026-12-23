@@ -2,6 +2,7 @@ import { createClient } from '@supabase/supabase-js'
 import { describe, expect, it, vi } from 'vitest'
 import { createDemoStore } from '../../src/data/demoStore.ts'
 import { messageFor, StoreError } from '../../src/data/errors.ts'
+import { createSupabaseSession } from '../../src/data/supabaseSession.ts'
 import { createSupabaseStore } from '../../src/data/supabaseStore.ts'
 
 type Handler = (url: URL, init: RequestInit) => Response | Promise<Response>
@@ -11,7 +12,7 @@ function storeWith(handler: Handler) {
   const db = createClient('https://example.supabase.co', 'public-key', {
     auth: { persistSession: false, autoRefreshToken: false }, global: { fetch },
   })
-  return { store: createSupabaseStore(db), fetch }
+  return { store: createSupabaseStore(db), session: createSupabaseSession(db), fetch }
 }
 const json = (body: unknown, status = 200) => Response.json(body, { status })
 const failWith = (code: string, status = 400) => storeWith(() => json({ code, message: 'raw database text' }, status)).store
@@ -51,6 +52,38 @@ describe('Supabase store', () => {
   it('says offline when the network fails', async () => {
     const { store } = storeWith(() => { throw new TypeError('Failed to fetch') })
     await expect(store.deleteExpense('e1')).rejects.toMatchObject({ kind: 'offline' })
+  })
+})
+
+describe('Supabase login', () => {
+  it('asks for a code, then sends it back with the same address', async () => {
+    const { session, fetch } = storeWith((url) => url.pathname.endsWith('/verify')
+      ? json({ access_token: 'a.b.c', refresh_token: 'r', expires_in: 3600, token_type: 'bearer', user: { id: 'me' } }) : json({}))
+    await session.sendCode('me@example.com')
+    await session.logIn('me@example.com', '123456')
+    const sent = fetch.mock.calls.map(([url, init]) => [new URL(String(url)).pathname, JSON.parse(init.body)])
+    expect(sent).toEqual([
+      ['/auth/v1/otp', expect.objectContaining({ email: 'me@example.com' })],
+      ['/auth/v1/verify', expect.objectContaining({ email: 'me@example.com', token: '123456', type: 'email' })],
+    ])
+  })
+
+  it.each([
+    [403, { code: 403, msg: 'not_invited' }, 'not-invited'],
+    [403, { code: 403, error_code: 'otp_expired', msg: 'raw text' }, 'bad-code'],
+    [429, { code: 429, error_code: 'over_email_send_rate_limit', msg: 'raw text' }, 'too-many'],
+    [500, { code: 500, error_code: 'unexpected_failure', msg: 'Error sending confirmation email' }, 'email-failed'],
+    [500, { code: 500, error_code: 'unexpected_failure', msg: 'raw text' }, 'unknown'],
+  ])('turns a %s answer %j into “%s”', async (status, body, kind) => {
+    const { session } = storeWith(() => json(body, status))
+    const error = await session.sendCode('me@example.com').catch((e) => e)
+    expect(error).toMatchObject({ kind })
+    expect(messageFor(error)).not.toMatch(/raw text|not_invited/)
+  })
+
+  it('says offline when the network fails', async () => {
+    const { session } = storeWith(() => { throw new TypeError('Failed to fetch') })
+    await expect(session.sendCode('me@example.com')).rejects.toMatchObject({ kind: 'offline' })
   })
 })
 

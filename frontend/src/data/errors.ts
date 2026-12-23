@@ -1,4 +1,5 @@
 export type ErrorKind = 'offline' | 'duplicate' | 'in-use' | 'denied' | 'missing' | 'unknown'
+  | 'not-invited' | 'bad-code' | 'too-many' | 'email-failed'
 
 export class StoreError extends Error {
   readonly kind: ErrorKind
@@ -15,6 +16,10 @@ const MESSAGES: Record<ErrorKind, string> = {
   'in-use': 'Move its categories to another group first, including removed ones.',
   denied: 'You don’t have access to do that. Try logging in again.',
   missing: 'That no longer exists. It may have been deleted on another device.',
+  'not-invited': 'This app is invite-only. Ask the person who shared it to add your email.',
+  'bad-code': 'That code is wrong or too old. Use the newest email, or send a new code.',
+  'email-failed': 'The login email couldn’t be sent. Please tell the person who runs this app.',
+  'too-many': 'Too many tries. Wait a minute, then try again.',
   unknown: 'Something went wrong. Please try again.',
 }
 

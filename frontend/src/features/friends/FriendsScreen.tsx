@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { messageFor } from '../../data/errors.ts'
 import type { Friend, Store } from '../../data/store.ts'
+import { readEmail } from '../../domain/email.ts'
 import { useSubmit } from '../../state/useSubmit.ts'
 import { ConfirmButton } from '../../ui/ConfirmButton.tsx'
 import { Field } from '../../ui/Field.tsx'
 import { ErrorNote } from '../../ui/Message.tsx'
-
-const looksLikeEmail = (text: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text)
 
 export function FriendsScreen({ store }: { store: Store }) {
   const [friends, setFriends] = useState<Friend[] | null>(null)
@@ -27,8 +26,8 @@ export function FriendsScreen({ store }: { store: Store }) {
 
   async function invite(event: FormEvent) {
     event.preventDefault()
-    const address = email.trim().toLowerCase()
-    if (!looksLikeEmail(address)) { setInvalid('Enter a full email address.'); return }
+    const address = readEmail(email)
+    if (!address) { setInvalid('Enter a full email address.'); return }
     if (friends?.some((f) => f.email === address)) { setInvalid('They are already invited.'); return }
     if (await submit(() => store.inviteFriend(address))) { setEmail(''); await load() }
   }
@@ -40,7 +39,7 @@ export function FriendsScreen({ store }: { store: Store }) {
     <>
       <h1>Friends</h1>
       <form className="card padded invite" onSubmit={invite} noValidate>
-        <Field label="Their Google account email" error={invalid}>
+        <Field label="Their email" error={invalid}>
           {(control) => (
             <input {...control} type="email" value={email} autoComplete="off"
               onChange={(e) => { setEmail(e.target.value); setInvalid(undefined) }} />

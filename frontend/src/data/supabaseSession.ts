@@ -1,25 +1,37 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { StoreError } from './errors.ts'
+import { StoreError, type ErrorKind } from './errors.ts'
 import type { Session } from './store.ts'
 
-export function createSupabaseSession(db: SupabaseClient, homeUrl: string): Session {
+type AuthFailure = { message: string; status?: number | undefined; code?: string | undefined; name?: string }
+
+const KIND_BY_CODE: Record<string, ErrorKind> = {
+  otp_expired: 'bad-code', // Supabase's answer for a wrong code too.
+  over_email_send_rate_limit: 'too-many',
+  over_request_rate_limit: 'too-many',
+}
+
+function kindOf(error: AuthFailure): ErrorKind {
+  if (error.name === 'AuthRetryableFetchError' && !error.status) return 'offline'
+  if (error.message.includes('not_invited')) return 'not-invited' // From check_invite in the database.
+  // Supabase's words when its mail server refuses, for example after the sender's password changed.
+  if (error.message.startsWith('Error sending')) return 'email-failed'
+  return KIND_BY_CODE[error.code ?? ''] ?? 'unknown'
+}
+
+async function run(request: Promise<{ error: AuthFailure | null }>): Promise<void> {
+  const { error } = await request
+  if (error) throw new StoreError(kindOf(error), error)
+}
+
+export function createSupabaseSession(db: SupabaseClient): Session {
   return {
     watch(callback) {
       const { data } = db.auth.onAuthStateChange((_event, session) => callback(session?.user.id ?? null))
       return () => data.subscription.unsubscribe()
     },
-    async logIn() {
-      const { error } = await db.auth.signInWithOAuth({
-        provider: 'google',
-        // Lets people with several Google accounts pick the invited one.
-        options: { redirectTo: homeUrl, queryParams: { prompt: 'select_account' } },
-      })
-      if (error) throw new StoreError('unknown', error)
-    },
-    async logOut() {
-      // Only this device; the person stays logged in on their others.
-      const { error } = await db.auth.signOut({ scope: 'local' })
-      if (error) throw new StoreError('unknown', error)
-    },
+    sendCode: (email) => run(db.auth.signInWithOtp({ email })),
+    logIn: (email, code) => run(db.auth.verifyOtp({ email, token: code, type: 'email' })),
+    // Only this device; the person stays logged in on their others.
+    logOut: () => run(db.auth.signOut({ scope: 'local' })),
   }
 }

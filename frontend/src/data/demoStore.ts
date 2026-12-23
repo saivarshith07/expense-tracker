@@ -113,6 +113,7 @@ export function createDemoBackend(storage: Storage = localStorage): Backend {
   let tell: (userId: string | null) => void = () => {}
   const session: Session = {
     watch(callback) { tell = callback; callback('demo'); return () => { tell = () => {} } },
+    async sendCode() {}, // Any code works in the demo.
     async logIn() { tell('demo') },
     async logOut() { tell(null) },
   }

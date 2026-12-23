@@ -39,7 +39,7 @@ export function GroupScreen() {
       </nav>
       <PeriodStepper as="h2" period={period} current={isMonth(period) ? thisMonth : yearOf(today)} linkTo={linkTo} />
       {count === 0 ? (
-        <EmptyState title="Nothing here yet"><Link className="button primary" to="/add">Add an expense</Link></EmptyState>
+        <EmptyState title="Nothing here yet"><Link className="button primary" to="/">Add an expense</Link></EmptyState>
       ) : (
         <>
           <div className="hero tinted">

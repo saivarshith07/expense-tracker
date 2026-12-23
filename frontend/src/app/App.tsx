@@ -2,10 +2,10 @@ import { HashRouter, Navigate, Route, Routes } from 'react-router'
 import { messageFor } from '../data/errors.ts'
 import type { Backend } from '../data/store.ts'
 import { CategoriesScreen } from '../features/categories/CategoriesScreen.tsx'
-import { AddScreen } from '../features/expenses/AddScreen.tsx'
+import { HomeScreen } from '../features/expenses/HomeScreen.tsx'
 import { EditScreen } from '../features/expenses/EditScreen.tsx'
 import { FriendsScreen } from '../features/friends/FriendsScreen.tsx'
-import { LoginScreen, NotInvitedScreen, type LoginProblem } from '../features/login/LoginScreen.tsx'
+import { LoginScreen, NotInvitedScreen } from '../features/login/LoginScreen.tsx'
 import { WelcomeScreen } from '../features/login/WelcomeScreen.tsx'
 import { GroupScreen } from '../features/reports/GroupScreen.tsx'
 import { MonthScreen } from '../features/reports/MonthScreen.tsx'
@@ -15,15 +15,13 @@ import { LedgerProvider } from '../state/LedgerContext.tsx'
 import { useStart } from '../state/useStart.ts'
 import { Layout } from './Layout.tsx'
 
-type Props = { backend: Backend; loginProblem?: LoginProblem }
-
-export function App({ backend, loginProblem = null }: Props) {
+export function App({ backend }: { backend: Backend }) {
   const { store, session } = backend
   const { start, reload } = useStart(backend)
   switch (start.step) {
     case 'loading':
       return <main className="gate" aria-busy="true"><p role="status">Loading your expenses…</p></main>
-    case 'logged-out': return <LoginScreen session={session} problem={loginProblem} />
+    case 'logged-out': return <LoginScreen session={session} />
     case 'not-invited': return <NotInvitedScreen session={session} />
     case 'welcome': return <WelcomeScreen store={store} onDone={reload} />
     case 'failed':
@@ -39,12 +37,11 @@ export function App({ backend, loginProblem = null }: Props) {
         <LedgerProvider key={start.userId} store={store} initial={start.ledger} initialCurrency={start.currency}>
           <HashRouter>
             <Routes>
-              <Route element={<Layout />}>
-                <Route index element={<MonthScreen />} />
-                <Route path="month/:period" element={<MonthScreen />} />
+              <Route element={<Layout admin={start.admin} session={session} />}>
+                <Route index element={<HomeScreen />} />
+                <Route path="month/:period?" element={<MonthScreen />} />
                 <Route path="year/:period?" element={<YearScreen />} />
                 <Route path="group/:id/:period" element={<GroupScreen />} />
-                <Route path="add" element={<AddScreen />} />
                 <Route path="expense/:id" element={<EditScreen />} />
                 <Route path="categories" element={<CategoriesScreen />} />
                 <Route path="settings" element={<SettingsScreen session={session} admin={start.admin} />} />

@@ -60,15 +60,24 @@ describe('one person cannot reach another', () => {
 })
 
 describe('invites', () => {
-  const hook = async (email: string, provider = 'google') =>
+  const hook = async (email: string, provider = 'email') =>
     (await t.asAuthServer(`select public.check_invite($1::jsonb) as r`, [{ user: { email, app_metadata: { provider } } }]))[0].r
 
-  it('accepts only invited emails, in any letter case, and only through Google', async () => {
+  it('accepts only invited emails, in any letter case, and only by emailed code or Google', async () => {
     expect((await hook('nobody@example.com')).error.http_code).toBe(403)
     expect(await hook('ALICE@example.com')).toEqual({})
-    expect((await hook('alice@example.com', 'email')).error.http_code).toBe(403)
+    expect(await hook('alice@example.com', 'google')).toEqual({})
+    expect((await hook('alice@example.com', 'github')).error.http_code).toBe(403)
     const noEmail = (await t.asAuthServer(`select public.check_invite('{}') as r`))[0].r
     expect(noEmail.error.http_code).toBe(403)
+  })
+
+  it('opens nothing to a password login, because anyone can set one on an invited address', async () => {
+    expect((await t.asWithPassword(ALICE, 'select public.my_account() as a'))[0].a)
+      .toEqual({ invited: false, admin: false, currency: null })
+    expect(await t.asWithPassword(ALICE, 'select * from categories')).toEqual([])
+    expect(await t.asWithPassword(ADMIN, 'select * from invites')).toEqual([])
+    await expect(t.asWithPassword(ADMIN, 'select * from public.list_friends()')).rejects.toThrow(/admin only/)
   })
 
   it('gives an uninvited login nothing', async () => {
@@ -96,6 +105,7 @@ describe('invites', () => {
   })
 
   it('shows the admin who has joined', async () => {
+    await start(ADMIN)
     await t.as(ADMIN, `insert into invites (email) values ('new@example.com')`)
     expect(await t.as(ADMIN, 'select * from public.list_friends()')).toEqual([
       { email: 'admin@example.com', is_admin: true, joined: true },

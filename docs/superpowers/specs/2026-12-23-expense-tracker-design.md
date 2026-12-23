@@ -62,30 +62,48 @@ Option 1 was recommended, and the owner went ahead with it. Hosting is GitHub Pa
 
 ## Screens
 
-**Log in.** One "Sign in with Google" button. Someone not invited sees: "This app is invite-only. Ask the person who shared it to add your email."
+**Log in.** Type your email, then the code sent to it. "I already have a code" skips to the second step, for phones that reload the app while the person reads their mail. The person stays logged in on that device until they log out. Someone not invited sees: "This app is invite-only. Ask the person who shared it to add your email."
 
-**First visit.** Choose a currency, then go straight to Add expense.
+**First visit.** Choose a currency, then go straight to the home page.
 
-**Add / edit expense**
+**Home (the first page).** Decided by the owner on 2026-12-23: adding is the main job, and the reports are secondary.
 
 ```
-Amount  [ 450 ]     Date [ Today ]
-Recent:      (Groceries) (Restaurants) (Fuel)
-Essentials:  (Rent) (Bills) (Toiletries) ...
-Lifestyle:   (Entertainment) (Skincare) ...
-Occasional:  (Shoes) (Clothes) (Bike servicing) ...
-             (+ New category)
-Name        [ optional ]
-Description [ optional ]
+[menu] Expenses
+December so far              ₹35,499  >
++----------------------------------+
+| Name        [ optional ]         |
+| Amount [ ₹ 450 ]  Date [ today ] |
+| Group       [ All groups  v ]    |
+| Category    [ choose one  v ]    |
+| (Gifts) (Skincare) (Restaurants) |
+| + Add a description              |
+| [          Add expense         ] |
++----------------------------------+
+This month
+  Running shoes    18 Dec · Shoes    ₹6,500
 ```
 
-- "Recent" is the last three different categories used. **(call)**
+- Name comes first and is optional. A blank name shows the category instead.
+- The total opens the month report. The list shows every expense of this month, the last added first, and each opens for editing.
+- Group and Category are separate dropdowns (asked for by the owner). Group only shortens the category list and starts on "All groups", so a category can still be picked in one step, which fills in its group. Choosing another group clears a category that isn't in it.
+- Both open a list with icons: from the bottom on a phone, in the middle on a wide screen. Lists of eight or more can be searched. Editing an expense uses the same form.
+
+**Menu.** Add expense, then Reports (By month, By year), then Manage (Categories, Friends for the admin, Settings). Log out sits at the bottom, and in Settings too. A drawer behind a menu button on a phone, always in view on a wide screen.
+
+**Going back.** Every page except the home page starts with a back link that names where it leads: reports, Categories and Settings lead home, a group leads to its month or year, Friends leads to Settings, and an expense returns to the list it was opened from.
+
+**Category icons.** Each category shows an icon picked from its name (fuel, food, groceries and so on), so a person's own categories get one too. Names that match nothing get a wallet.
+
+**Look.** Blue and white ("look A", chosen by the owner from three), with the Figtree typeface bundled in the site. Follows the device's light or dark setting.
+
+- The shortcuts under Category are the last three different categories used. **(call)**
 - "+ New category" adds a category, not a group. It asks only for a name and one of the existing groups, without leaving the screen, then selects the new category.
 - If saving fails, the form stays filled in with a clear message and a retry.
 - Deleting an expense asks for confirmation.
 - After saving, show a short confirmation and clear the form for the next one. **(call)**
 
-**Month (home).** Total, difference from last month (for the current month, compared with the same days of last month, so a half-finished month is not misleading **(call)**), each group with its total, and the total without the "now and then" groups (at first, just Occasional). The five latest purchases of the month. Previous and next month. The Add button is always visible.
+**By month.** Total, difference from last month (for the current month, compared with the same days of last month, so a half-finished month is not misleading **(call)**), each group with its total, and the total without the "now and then" groups (at first, just Occasional). The five latest purchases of the month. Previous and next month.
 
 **Year.** Total, average per month, each group's total, and all 12 months. Tapping a month opens it.
 The average divides by the months from the first month with an expense that year to the current month (or December for past years). **(call)**
@@ -130,10 +148,13 @@ Rules:
 
 ## Login, access and privacy
 
-- Google sign-in only, asking Google only for basic identity (email, profile).
-- A Supabase "before user created" hook checks the invite list, ignoring capitals, and rejects everyone else. That hook is available on the free plan. It also rejects any sign-up that is not through Google. The default must be to reject.
+- Login is by a code sent to the person's email (decided by the owner on 2026-12-23; the first plan was Google sign-in). Google can be added later: the database already accepts it.
+- The login is kept in the browser's local storage, so people stay logged in.
+- Codes are sent from the owner's personal Gmail through Supabase's custom SMTP setting, because Supabase's own sender only writes to project members.
+- Supabase's email login also allows passwords. The app never offers them, and the database rules give a password login nothing, because anyone could set a password on an invited address.
+- A Supabase "before user created" hook checks the invite list, ignoring capitals, and rejects everyone else. That hook is available on the free plan. It also rejects any sign-up that is not by email or Google. The default must be to reject.
 - Database rules (row-level security) on every table limit each person to their own rows. The website's Supabase address and public key are visible by design, so these rules are the real protection. The secret service key must never be in the repo or the website.
-- **Admin:** the owner's personal Google login is the one admin account (decided by the owner). It is set once, directly in the database, so the address is not in the public repo. The admin uses the app like everyone else, plus the Friends screen.
+- **Admin:** the owner's personal email is the one admin account (decided by the owner). It is set once, directly in the database, so the address is not in the public repo. The admin uses the app like everyone else, plus the Friends screen.
 - The database, not just the screen, enforces that only the admin can read or change the invite list. The admin cannot remove themself or make other admins in the app. **(call)**
 - The database rules also check that the person is still invited, so removing someone blocks them straight away.
 - The owner can see everyone's data in the Supabase dashboard. The login screen says this in one line. **(call)**
@@ -161,7 +182,7 @@ Rules:
 
 Decided by the owner, and important to them.
 
-- GitHub, Supabase and the Google sign-in client are all created under the owner's **personal** accounts. Never a work or organisation account.
+- GitHub, Supabase and the Gmail that sends codes are all created under the owner's **personal** accounts. Never a work or organisation account.
 - Before creating the repo, pushing, or creating a project, check which account is active and stop if it is not the personal one.
 - Git name and email are set for this repo only, leaving the computer's work settings untouched. Commits use the personal account's GitHub no-reply address, because the repo is public. **(call)**
 - No personal or work email address is written in the repo, including this document.
@@ -171,9 +192,9 @@ Decided by the owner, and important to them.
 All of these use personal accounts.
 
 1. Create a Supabase project.
-2. Create a Google sign-in client and put its details into Supabase, following written steps.
+2. Create a Gmail app password and put it into Supabase, following written steps.
 3. Create or approve the public repo in their personal GitHub account, and approve the first push.
-4. Log in as admin with the personal Google account, then add friends' Gmail addresses on the Friends screen.
+4. Log in as admin with the personal email, then add friends' addresses on the Friends screen.
 
 ## Left to the builder
 

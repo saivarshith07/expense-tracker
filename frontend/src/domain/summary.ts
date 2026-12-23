@@ -16,8 +16,12 @@ export const sortedGroups = (groups: Group[]): Group[] =>
 
 const sum = (expenses: Expense[]) => expenses.reduce((total, e) => total + e.cents, 0)
 
+/**
+ * Latest date first. Expenses are kept in the order they were added, so within
+ * one day the one added last comes first.
+ */
 export function newestFirst(expenses: Expense[]): Expense[] {
-  return [...expenses].sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id))
+  return [...expenses].reverse().sort((a, b) => b.date.localeCompare(a.date))
 }
 
 /** Every group appears, even at zero. Categories appear only if used in the period. */

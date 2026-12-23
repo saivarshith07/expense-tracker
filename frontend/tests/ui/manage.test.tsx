@@ -1,7 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { takeLoginProblem } from '../../src/features/login/loginProblem.ts'
-import { button, openApp } from './helpers.tsx'
+import { button, openApp, sheet } from './helpers.tsx'
 
 const section = (name: string) => within(screen.getByRole('region', { name }))
 
@@ -58,15 +57,19 @@ describe('groups and categories', () => {
     await user.click(await screen.findByRole('button', { name: 'Edit Shoes' }))
     await user.click(button('Remove'))
     await waitFor(() => expect(section('Removed').getByText('Shoes')).toBeVisible())
-    await user.click(screen.getByRole('link', { name: 'Month' }))
+    await user.click(screen.getByRole('link', { name: 'By month' }))
     expect(await screen.findByText('Total spent')).toBeVisible()
-    await user.click(screen.getByRole('link', { name: 'Add' }))
+    await user.click(screen.getByRole('link', { name: 'Add expense' }))
     expect(screen.queryByRole('button', { name: 'Shoes' })).toBeNull()
+    await user.click(screen.getByLabelText('Category'))
+    expect(sheet().getByRole('button', { name: 'Clothes' })).toBeVisible()
+    expect(sheet().queryByRole('button', { name: 'Shoes' })).toBeNull()
+    await user.click(sheet().getByRole('button', { name: 'Close' }))
     await user.click(button('+ New category'))
     await user.type(screen.getByLabelText('Category name'), 'shoes')
     await user.click(button('Restore it'))
     await waitFor(() => expect(category('Shoes').hidden).toBe(false))
-    expect(screen.getAllByRole('button', { name: 'Shoes' })[0]).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByLabelText('Category')).toHaveTextContent('Shoes')
   })
 })
 
@@ -75,7 +78,8 @@ describe('friends', () => {
     const { store, open } = await openApp({ path: '/friends', admin: false })
     const list = vi.spyOn(store, 'listFriends')
     open()
-    expect(await screen.findByText(/^Nothing in/)).toBeVisible()
+    expect(await screen.findByRole('button', { name: 'Add expense' })).toBeVisible()
+    expect(screen.queryByRole('link', { name: 'Friends' })).toBeNull()
     expect(list).not.toHaveBeenCalled()
   })
   it('invites and removes, asking first', async () => {
@@ -88,22 +92,5 @@ describe('friends', () => {
     expect(state.friends).toHaveLength(2)
     await user.click(button('Remove'))
     await waitFor(() => expect(state.friends).toHaveLength(1))
-  })
-})
-
-describe('coming back from a refused login', () => {
-  it.each([
-    ['https://x.test/app/?error=access_denied&error_description=not_invited', 'not-invited'],
-    ['https://x.test/app/#error=server_error&error_description=not_invited', 'not-invited'],
-    ['https://x.test/app/#error=server_error&error_description=Other', 'failed'],
-  ])('reads %s', (url, expected) => {
-    const replace = vi.fn()
-    expect(takeLoginProblem(new URL(url), replace)).toBe(expected)
-    expect(replace).toHaveBeenCalledWith('/app/')
-  })
-  it('leaves normal addresses alone', () => {
-    const replace = vi.fn()
-    expect(takeLoginProblem(new URL('https://x.test/app/#/month/2026-12'), replace)).toBeNull()
-    expect(replace).not.toHaveBeenCalled()
   })
 })

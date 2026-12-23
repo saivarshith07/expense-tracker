@@ -2,6 +2,7 @@
   "version": "0.0.1",
   "configurations": [
     { "name": "demo", "runtimeExecutable": "npm", "runtimeArgs": ["run", "demo"], "port": 5183 },
-    { "name": "demo-phone", "runtimeExecutable": "npm", "runtimeArgs": ["run", "demo:phone"], "port": 5183 }
+    { "name": "demo-phone", "runtimeExecutable": "npm", "runtimeArgs": ["run", "demo:phone"], "port": 5183 },
+    { "name": "real-app", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev:phone"], "port": 5184 }
   ]
 }

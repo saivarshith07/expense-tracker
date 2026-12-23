@@ -29,22 +29,25 @@ Use personal accounts for every step.
 **1. Supabase**
 
 1. Create a project at supabase.com.
-2. In the SQL editor, run all of `backend/supabase/migrations/0001_init.sql`.
-3. Make yourself the admin. Run this with your own Google address, in lower case. Don't save it in this repo.
+2. In the SQL editor, run each file in `backend/supabase/migrations`, in order.
+3. Make yourself the admin. Run this with your own email address, in lower case. Don't save it in this repo.
    `insert into public.invites (email, is_admin) values ('YOUR-ADDRESS', true);`
 4. In Authentication, open Hooks. Add a "Before User Created" hook, type Postgres, function `public.check_invite`.
-5. In Authentication, open the sign-in providers. Turn **off** Email, and leave Google for step 2 below.
+5. In Authentication, open the sign-in providers. Keep Email on, with "Confirm email" on, and everything else off.
 
-**2. Google sign-in**
+**2. Login codes by email**
 
-1. At console.cloud.google.com, create a project and set up its consent screen for external users. Ask only for email and profile.
-2. Create an OAuth client of type "Web application". As its authorised redirect address, use the callback address Supabase shows on its Google provider page.
-3. Put the client ID and secret into that Supabase page and turn Google on.
-4. Publish the consent screen, so friends don't see a testing warning.
+Supabase's own sender only writes to members of your Supabase team, so codes go out through a Gmail account.
 
-**3. Addresses**
+1. Turn on 2-Step Verification for that Google account, then create an app password at myaccount.google.com/apppasswords.
+2. In Supabase, under Authentication, Emails, SMTP settings, turn on custom SMTP. Use host `smtp.gmail.com`, port `465`, and the Gmail address as both sender and username. Paste the app password there and nowhere else.
+3. Under Templates, change both "Confirm sign up" and "Magic link or OTP" so they show `{{ .Token }}` and no link. New people get the first one, everyone else the second.
 
-In Supabase, under Authentication, URL configuration, set the site address to the GitHub Pages address, and add `http://localhost:5173/` to the redirect list for local work.
+Changing the Google account's password cancels the app password. If codes stop arriving, create a new one.
+
+**3. Address**
+
+In Supabase, under Authentication, URL configuration, set the site address to the GitHub Pages address.
 
 **4. GitHub**
 
@@ -54,7 +57,7 @@ In Supabase, under Authentication, URL configuration, set the site address to th
 
 The secret or `service_role` key must never be put in this repo, in GitHub variables or in the website.
 
-For local work against the real database, copy `frontend/.env.example` to `frontend/.env.local`, fill it in, and use `npm run dev`.
+For local work against the real database, copy `frontend/.env.example` to `frontend/.env.local`, fill it in, and use `npm run dev`. `npm run dev:phone` does the same on port 5184 and lets a phone on the same Wi-Fi open it.
 
 ## Looking after it
 

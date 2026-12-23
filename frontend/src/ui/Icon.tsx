@@ -8,6 +8,8 @@ const PATHS = {
   edit: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
   download: 'M12 4v11M7 11l5 5 5-5M5 20h14',
   logout: 'M14 4H5v16h9M10 12h11M17 8l4 4-4 4',
+  menu: 'M4 7h16M4 12h16M4 17h16',
+  close: 'M6 6l12 12M18 6L6 18',
   left: 'M15 5l-7 7 7 7',
   right: 'M9 5l7 7-7 7',
 } as const

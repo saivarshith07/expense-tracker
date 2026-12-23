@@ -1,5 +1,6 @@
-import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { render, screen, within } from '@testing-library/react'
+import { vi } from 'vitest'
+import userEvent, { type UserEvent } from '@testing-library/user-event'
 import { App } from '../../src/app/App.tsx'
 import { createDemoStore, emptyDemo, type DemoState } from '../../src/data/demoStore.ts'
 import { todayISO } from '../../src/domain/dates.ts'
@@ -15,7 +16,7 @@ export async function openApp(options: { path?: string; started?: boolean; admin
   const store: Store = createDemoStore(state)
   if (started) await store.startAccount('USD')
   const session: Session = {
-    watch: (callback) => { callback('me'); return () => {} }, logIn: async () => {}, logOut: async () => {},
+    watch: (callback) => { callback('me'); return () => {} }, sendCode: async () => {}, logIn: async () => {}, logOut: vi.fn(async () => {}),
   }
   location.hash = `#${path}`
   const user = userEvent.setup()
@@ -24,7 +25,16 @@ export async function openApp(options: { path?: string; started?: boolean; admin
     id: crypto.randomUUID(), categoryId: category(name).id, cents, date: TODAY, name: null, description: null, ...more,
   })
   const open = () => render(<App backend={{ store, session }} />)
-  return { state, store, user, spend, open, category }
+  return { state, store, session, user, spend, open, category }
+}
+
+/** The list a dropdown has opened. */
+export const sheet = () => within(screen.getByRole('dialog'))
+
+/** Opens one of the form's dropdowns and taps a choice. */
+export async function pick(user: UserEvent, field: string, choice: string) {
+  await user.click(screen.getByLabelText(field))
+  await user.click(sheet().getByRole('button', { name: choice }))
 }
 
 export const button = (name: string | RegExp) => screen.getByRole('button', { name })

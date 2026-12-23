@@ -3,6 +3,7 @@ import { shortDate } from '../../domain/dates.ts'
 import { formatMoney } from '../../domain/money.ts'
 import type { Expense } from '../../domain/types.ts'
 import { useLedger } from '../../state/LedgerContext.tsx'
+import { CategoryIcon } from '../../ui/CategoryIcon.tsx'
 import { groupColour } from '../../ui/groupColour.ts'
 
 /** Each purchase with its date, category and description. Opens for editing. */
@@ -18,7 +19,7 @@ export function PurchaseList({ expenses }: { expenses: Expense[] }) {
         return (
           <li key={e.id} style={groupColour(ledger.groups, category?.groupId ?? '')}>
             <Link className="row" to={`/expense/${e.id}`}>
-              <span className="tile" aria-hidden="true">{category?.name.charAt(0).toUpperCase()}</span>
+              <span className="tile"><CategoryIcon name={category?.name ?? ''} /></span>
               <span className="grow">{name}<small>{details}</small></span>
               <span className="money">{formatMoney(e.cents, currency)}</span>
             </Link>

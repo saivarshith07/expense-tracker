@@ -13,7 +13,7 @@ export function WelcomeScreen({ store, onDone }: { store: Store; onDone: () => v
   async function start(event: FormEvent) {
     event.preventDefault()
     if (await submit(() => store.startAccount(currency))) {
-      location.hash = '#/add'
+      location.hash = '#/'
       onDone()
     }
   }

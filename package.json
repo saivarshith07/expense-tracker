@@ -5,6 +5,7 @@
   "workspaces": ["backend", "frontend"],
   "scripts": {
     "dev": "npm run dev -w frontend",
+    "dev:phone": "npm run dev:phone -w frontend",
     "demo": "npm run demo -w frontend",
     "demo:phone": "npm run demo:phone -w frontend",
     "build": "npm run build -w frontend",

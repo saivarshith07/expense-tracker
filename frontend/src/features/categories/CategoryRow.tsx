@@ -3,6 +3,7 @@ import { sortedGroups } from '../../domain/summary.ts'
 import type { Category } from '../../domain/types.ts'
 import { useLedger } from '../../state/LedgerContext.tsx'
 import { useSubmit } from '../../state/useSubmit.ts'
+import { CategoryIcon } from '../../ui/CategoryIcon.tsx'
 import { Field } from '../../ui/Field.tsx'
 import { Icon } from '../../ui/Icon.tsx'
 import { ErrorNote } from '../../ui/Message.tsx'
@@ -13,6 +14,7 @@ export function CategoryRow({ category }: { category: Category }) {
   return (
     <li>
       <button type="button" className="row" aria-label={`Edit ${category.name}`} onClick={() => setEditing(true)}>
+        <span className="tile small"><CategoryIcon name={category.name} /></span>
         <span className="grow">{category.name}</span>
         <Icon name="edit" />
       </button>

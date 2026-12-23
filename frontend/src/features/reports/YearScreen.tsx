@@ -21,7 +21,7 @@ export function YearScreen() {
       <PeriodStepper period={year} current={current} linkTo={(p) => `/year/${p}`} />
       {summary.count === 0 ? (
         <EmptyState title={`Nothing in ${year}`}>
-          <Link className="button primary" to="/add">Add an expense</Link>
+          <Link className="button primary" to="/">Add an expense</Link>
         </EmptyState>
       ) : (
         <div className="report">

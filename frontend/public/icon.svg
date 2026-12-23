@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <rect width="512" height="512" fill="#17423a"/>
-  <rect x="128" y="152" width="256" height="48" rx="24" fill="#6fd3b6"/>
-  <rect x="128" y="232" width="168" height="48" rx="24" fill="#a9a5f7"/>
-  <rect x="128" y="312" width="104" height="48" rx="24" fill="#f79a75"/>
+  <rect width="512" height="512" fill="#2b4bf2"/>
+  <rect x="128" y="152" width="256" height="48" rx="24" fill="#ffffff"/>
+  <rect x="128" y="232" width="168" height="48" rx="24" fill="#b9c6ff"/>
+  <rect x="128" y="312" width="104" height="48" rx="24" fill="#8198ff"/>
 </svg>

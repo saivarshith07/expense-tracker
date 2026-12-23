@@ -32,12 +32,14 @@ function EditExpense({ expense }: { expense: Expense }) {
   return (
     <>
       <h1>Edit expense</h1>
-      <ExpenseForm initial={initial} onSave={actions.updateExpense} onSaved={leave}>
+      <section className="card entry">
+      <ExpenseForm initial={initial} saveLabel="Save expense" onSave={actions.updateExpense} onSaved={leave}>
         <button type="button" onClick={leave}>Cancel</button>
         <ConfirmButton label="Delete expense" question="Delete this expense? This can’t be undone."
           confirm="Delete" pending={pending} onConfirm={remove} />
         <ErrorNote>{error}</ErrorNote>
       </ExpenseForm>
+      </section>
     </>
   )
 }

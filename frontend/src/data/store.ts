@@ -30,7 +30,9 @@ export interface Store {
 export interface Session {
   /** Calls back now and on every change. Returns a function that stops it. */
   watch(callback: (userId: string | null) => void): () => void
-  logIn(): Promise<void>
+  /** Emails a login code to an invited address. */
+  sendCode(email: string): Promise<void>
+  logIn(email: string, code: string): Promise<void>
   logOut(): Promise<void>
 }
 

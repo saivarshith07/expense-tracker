@@ -24,7 +24,7 @@ export function MonthScreen() {
       <PeriodStepper period={month} current={current} linkTo={(p) => `/month/${p}`} />
       {summary.count === 0 ? (
         <EmptyState title={`Nothing in ${periodLabel(month)}`}>
-          <Link className="button primary" to="/add">Add an expense</Link>
+          <Link className="button primary" to="/">Add an expense</Link>
         </EmptyState>
       ) : (
         <div className="report">

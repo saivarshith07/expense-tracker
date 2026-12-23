@@ -53,11 +53,11 @@ const fromGroup = (g: Partial<Group>) =>
 
 export function createSupabaseStore(db: SupabaseClient): Store {
   /** Reads a whole table a page at a time, in a fixed order so no row is skipped. */
-  async function all<Row>(table: string, columns: string): Promise<Row[]> {
+  async function all<Row>(table: string, columns: string, order = ['id']): Promise<Row[]> {
     const rows: Row[] = []
     for (;;) {
       const page = await run<Row[]>(
-        db.from(table).select(columns).order('id').range(rows.length, rows.length + PAGE - 1)
+        order.reduce((query, column) => query.order(column), db.from(table).select(columns)).range(rows.length, rows.length + PAGE - 1)
           .overrideTypes<Row[], { merge: false }>() as unknown as PromiseLike<Reply<Row[]>>,
       )
       rows.push(...page)
@@ -76,7 +76,8 @@ export function createSupabaseStore(db: SupabaseClient): Store {
     async loadLedger() {
       const [groups, categories, expenses] = await Promise.all([
         all<GroupRow>('groups', GROUP), all<CategoryRow>('categories', CATEGORY),
-        all<ExpenseRow>('expenses', EXPENSE),
+        // Oldest first, so the lists can show what was added last at the top of its day.
+        all<ExpenseRow>('expenses', EXPENSE, ['created_at', 'id']),
       ])
       return {
         groups: groups.map(toGroup), categories: categories.map(toCategory),

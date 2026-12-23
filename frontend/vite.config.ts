@@ -12,7 +12,7 @@ export default defineConfig({
       includeAssets: ['icon.svg'],
       manifest: {
         name: 'Expenses', short_name: 'Expenses', display: 'standalone',
-        start_url: './', scope: './', theme_color: '#17423a', background_color: '#f3f6f5',
+        start_url: './', scope: './', theme_color: '#2b4bf2', background_color: '#f3f5fb',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },

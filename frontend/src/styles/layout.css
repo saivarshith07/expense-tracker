@@ -1,63 +1,95 @@
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--page); color: var(--ink); }
+body { margin: 0; background: var(--page); color: var(--ink); -webkit-font-smoothing: antialiased; }
+body:has(.menu-open) { overflow: hidden; }
 h1, h2, p, ul, ol { margin: 0; padding: 0; }
-h1 { font-size: 1.5rem; line-height: 1.25; letter-spacing: -.01em; }
-h2 { font-size: 1.0625rem; line-height: 1.4; }
+h1 { font-size: 1.5rem; line-height: 1.25; font-weight: 700; letter-spacing: -.01em; }
+h2 { font-size: 1.0625rem; line-height: 1.4; font-weight: 700; }
 ul, ol { list-style: none; }
 a { color: inherit; }
-small { display: block; font-size: .875rem; font-weight: 400; color: var(--soft); overflow-wrap: anywhere; }
+small { display: block; font-size: .8125rem; font-weight: 400; color: var(--soft); overflow-wrap: anywhere; }
+
+.topbar {
+  position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 4px;
+  padding: calc(6px + env(safe-area-inset-top)) 8px 6px; background: var(--hero); color: var(--on-hero);
+}
+.brand { font-size: 1.125rem; font-weight: 700; letter-spacing: -.01em; }
+.topbar :focus-visible, .summary:focus-visible { outline-color: var(--on-hero); outline-offset: -3px; }
 
 .shell main {
-  display: grid; align-content: start; gap: 20px; max-width: 1000px; margin: 0 auto;
-  padding: calc(16px + env(safe-area-inset-top)) 16px calc(24px + var(--tabs));
+  display: grid; align-content: start; gap: 20px; max-width: 1040px; margin: 0 auto;
+  padding: 20px 16px calc(32px + env(safe-area-inset-bottom));
 }
-.shell main > *, .page > *, .report > * { min-width: 0; }
-.page, .wide { display: grid; gap: 16px; align-content: start; }
+.shell main > *, .page > *, .report > *, .home > * { min-width: 0; }
+.page, .wide, .this-month { display: grid; gap: 12px; align-content: start; }
 .report, .columns { display: grid; gap: 16px; align-items: start; }
-.gate { display: grid; align-content: center; gap: 16px; min-height: 100dvh; max-width: 380px; margin: 0 auto; padding: 24px; }
-.gate h1 { font-size: 2.25rem; }
-.gate form { display: grid; gap: 16px; }
 
-.expense-form { display: grid; gap: 18px; }
-.save-bar { position: sticky; bottom: var(--tabs); display: grid; gap: 8px; margin: 0 -16px; padding: 12px 16px; background: var(--page); border-top: 1px solid var(--line); }
-.save-bar .primary { min-height: 50px; }
-.more { display: grid; gap: 10px; }
+/* The menu: a drawer here, always in view on a wide screen (below). */
+.backdrop { position: fixed; inset: 0; z-index: 3; background: rgb(8 12 30 / .55); opacity: 0; visibility: hidden; }
+.menu {
+  position: fixed; inset: 0 auto 0 0; z-index: 4; display: flex; flex-direction: column; width: min(300px, 84vw); overflow-y: auto;
+  padding: calc(12px + env(safe-area-inset-top)) 12px 16px; background: var(--surface);
+  transform: translateX(-100%); visibility: hidden;
+}
+.menu-open .backdrop { opacity: 1; visibility: visible; }
+.menu-open .menu { transform: none; visibility: visible; }
+.menu-head { display: flex; align-items: center; justify-content: space-between; padding: 0 0 8px 12px; }
+.menu-title { padding: 18px 12px 4px; font-size: .8125rem; font-weight: 600; color: var(--soft); }
+.menu a, .menu-foot button { display: flex; align-items: center; justify-content: flex-start; gap: 12px; width: 100%; min-height: 46px; padding: 0 12px; border: 0; border-radius: var(--radius); background: none; font-weight: 500; text-decoration: none; }
+.menu-foot { display: grid; gap: 8px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); }
+.menu a[aria-current] { background: var(--sunk); color: var(--main-ink); font-weight: 700; }
+
+/* Home: the month's total, with the add form lifted over it. */
+.home { display: grid; gap: 16px; }
+.summary {
+  display: flex; align-items: baseline; gap: 10px; margin: -20px -16px 0; padding: 12px 20px 78px;
+  background: var(--hero); color: var(--hero-soft); font-weight: 500; text-decoration: none;
+}
+.summary strong { color: var(--on-hero); font-size: 1.625rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.summary .icon { align-self: center; width: 18px; height: 18px; }
+.entry { display: grid; gap: 14px; width: 100%; max-width: 520px; padding: 18px 16px; }
+.home .entry { max-width: none; margin-top: -78px; }
+
+/* Where this page leads back to. The menu already covers the top-level pages on a wide screen. */
+.back {
+  display: inline-flex; align-items: center; gap: 2px; justify-self: start; min-height: 36px; margin: -6px 0 -8px -8px;
+  padding: 0 12px 0 6px; border: 0; border-radius: 10px; background: none; color: var(--main-ink);
+  font: inherit; font-size: .9375rem; font-weight: 600; text-decoration: none; cursor: pointer;
+}
+.back .icon { width: 18px; height: 18px; }
+
+.gate { display: grid; align-content: center; gap: 16px; min-height: 100dvh; max-width: 380px; margin: 0 auto; padding: 24px; }
+.gate h1 { font-size: 2.25rem; color: var(--main-ink); }
+.gate form { display: grid; gap: 16px; }
+.expense-form { display: grid; gap: 14px; }
+.save-bar, .more { display: grid; gap: 10px; }
 .invite { display: grid; gap: 12px; }
 
-.tabs {
-  position: fixed; inset: auto 0 0; z-index: 1; display: grid; grid-template-columns: repeat(5, 1fr);
-  height: var(--tabs); padding: 6px 4px env(safe-area-inset-bottom); background: var(--surface); border-top: 1px solid var(--line);
-}
-.tabs a {
-  display: grid; justify-items: center; align-content: center; gap: 3px; border-radius: var(--radius);
-  color: var(--soft); font-size: .75rem; font-weight: 500; text-decoration: none;
-}
-.tabs a.active { color: var(--main); font-weight: 700; }
-.tabs .add .icon { box-sizing: content-box; padding: 4px 16px; margin: -4px 0; border-radius: 16px; background: var(--main); color: var(--on-main); }
-
-@media (min-width: 800px) {
-  .shell { display: grid; grid-template-columns: 216px 1fr; min-height: 100dvh; }
+@media (min-width: 900px) {
+  .shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100dvh; }
+  .topbar, .backdrop, .menu .close, .back.to-home { display: none; }
+  .menu { position: sticky; top: 0; width: auto; height: 100dvh; padding: 24px 14px; border-right: 1px solid var(--line); transform: none; visibility: visible; }
+  .menu-head { min-height: var(--tap); padding-bottom: 14px; }
   .shell main { width: 100%; padding: 32px; gap: 24px; }
-  .tabs {
-    position: sticky; top: 0; height: 100dvh; grid-template-columns: 1fr; align-content: start; gap: 4px;
-    padding: 32px 14px; border: 0; border-right: 1px solid var(--line);
-  }
-  .tabs a { display: flex; align-items: center; gap: 12px; min-height: var(--tap); padding: 0 12px; font-size: 1rem; }
-  .tabs a:hover, .tabs a.active { background: var(--sunk); }
-  .tabs .add { order: -1; margin-bottom: 12px; font-weight: 600; }
-  .tabs .add:is(.active, :hover, *) { background: var(--main); color: var(--on-main); }
-  .tabs .add .icon { padding: 0; margin: 0; background: none; }
+
+  .home { grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 24px; align-items: start; }
+  .summary { grid-column: 1 / -1; margin: 0; padding: 20px 24px; border-radius: var(--card); }
+  .summary strong { font-size: 2rem; }
+  .home .entry { margin-top: 0; padding: 22px; }
 
   .report { grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch; }
   .report > .wide { grid-column: 1 / -1; }
   .columns { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
-  .save-bar { position: static; margin: 0; padding: 0; border: 0; background: none; }
 }
-@media (min-width: 1080px) {
-  .expense-form { grid-template-columns: 1fr 1fr; column-gap: 32px; grid-auto-flow: dense; align-items: start; }
-  .expense-form > * { grid-column: 1; }
-  .expense-form > .picker { grid-column: 2; grid-row: 1 / span 6; }
+@media (hover: hover) {
+  .menu a:hover, .menu-foot button:hover { background: var(--sunk); }
+  a.row:hover, button.row:hover, .months a:hover { background: var(--sunk); }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .backdrop { transition: opacity .2s, visibility 0s .2s; }
+  .menu { transition: transform .2s ease-out, visibility 0s .2s; }
+  .menu-open :is(.backdrop, .menu) { transition-delay: 0s; }
   .bar::after { transition: transform .25s ease-out; }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 900px) {
+  .menu { transition: none; }
 }

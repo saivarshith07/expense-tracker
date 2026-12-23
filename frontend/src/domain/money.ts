@@ -30,5 +30,12 @@ export function formatMoney(cents: number, currency: string): string {
   }).format(cents / 100)
 }
 
+/** The sign shown in front of an amount, such as ₹. */
+export function currencySymbol(currency: string): string {
+  const parts = new Intl.NumberFormat(localeFor(currency), { style: 'currency', currency, currencyDisplay: 'narrowSymbol' })
+    .formatToParts(0)
+  return parts.find((part) => part.type === 'currency')?.value ?? currency
+}
+
 export const amountText = (cents: number) =>
   cents % 100 === 0 ? String(cents / 100) : (cents / 100).toFixed(2)
