@@ -18,7 +18,7 @@ const MESSAGES: Record<ErrorKind, string> = {
   missing: 'That no longer exists. It may have been deleted on another device.',
   'not-invited': 'This app is invite-only. Ask the person who shared it to add your email.',
   'bad-code': 'That code is wrong or too old. Use the newest email, or send a new code.',
-  'email-failed': 'The login email couldn’t be sent. Please tell the person who runs this app.',
+  'email-failed': 'The login email couldn’t be sent. Your email is fine: the app’s email settings need fixing by whoever runs it.',
   'too-many': 'Too many tries. Wait a minute, then try again.',
   unknown: 'Something went wrong. Please try again.',
 }

@@ -31,14 +31,15 @@ function EditExpense({ expense }: { expense: Expense }) {
   }
   return (
     <>
-      <h1>Edit expense</h1>
-      <section className="card entry">
-      <ExpenseForm initial={initial} saveLabel="Save expense" onSave={actions.updateExpense} onSaved={leave}>
-        <button type="button" onClick={leave}>Cancel</button>
-        <ConfirmButton label="Delete expense" question="Delete this expense? This can’t be undone."
+      {/* Delete sits by the title, so it is in view without scrolling past the form. */}
+      <div className="page-head">
+        <h1 className="grow">Edit expense</h1>
+        <ConfirmButton label="Delete expense" icon="trash" question="Delete this expense? This can’t be undone."
           confirm="Delete" pending={pending} onConfirm={remove} />
-        <ErrorNote>{error}</ErrorNote>
-      </ExpenseForm>
+      </div>
+      <ErrorNote>{error}</ErrorNote>
+      <section className="card entry">
+        <ExpenseForm initial={initial} saveLabel="Save expense" onSave={actions.updateExpense} onSaved={leave} />
       </section>
     </>
   )

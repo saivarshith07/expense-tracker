@@ -41,6 +41,8 @@ button.row[aria-pressed='true'] { background: color-mix(in srgb, var(--group, va
 .tile .icon { width: 20px; height: 20px; }
 .tile.small { width: 32px; height: 32px; border-radius: 10px; }
 .tile.small .icon { width: 17px; height: 17px; }
+.edit-hint { display: flex; color: var(--soft); }
+.edit-hint .icon { width: 16px; height: 16px; }
 .group > .heading, .group > h2 { padding: 8px 8px 8px 16px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--group, var(--soft)) 9%, var(--surface)); }
 .group > .note { margin: 12px; }
 button.add-row { color: var(--main-ink); font-weight: 600; }

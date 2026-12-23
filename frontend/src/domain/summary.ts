@@ -14,6 +14,9 @@ export type Summary = {
 export const sortedGroups = (groups: Group[]): Group[] =>
   [...groups].sort((a, b) => a.position - b.position || a.name.localeCompare(b.name))
 
+/** Where a new group goes: after the others. */
+export const nextGroupPosition = (groups: Group[]): number => Math.max(-1, ...groups.map((g) => g.position)) + 1
+
 const sum = (expenses: Expense[]) => expenses.reduce((total, e) => total + e.cents, 0)
 
 /**

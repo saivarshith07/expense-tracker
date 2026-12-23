@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { ADMIN, ALICE, BOB, STRANGER, freshDb } from './helpers'
 
@@ -129,10 +130,25 @@ describe('data rules', () => {
     await start(ALICE)
     expect(await t.as(ALICE, `select g.name, g.now_and_then, count(*)::int as n from groups g
       join categories c on c.group_id = g.id group by g.id order by g.position`)).toEqual([
-      { name: 'Essentials', now_and_then: false, n: 5 },
+      { name: 'Essentials', now_and_then: false, n: 6 },
       { name: 'Lifestyle', now_and_then: false, n: 3 },
       { name: 'Occasional', now_and_then: true, n: 8 },
     ])
+  })
+
+  it('gives Food to people who started before it existed, once, unless they already have one', async () => {
+    await start(ALICE)
+    await start(BOB)
+    await t.as(ALICE, `delete from categories where name = 'Food'`)
+    await t.as(BOB, `update categories set name = 'food', group_id = (select id from groups where name = 'Lifestyle')
+      where name = 'Food'`)
+    const upgrade = readFileSync(new URL('../supabase/migrations/0003_food_category.sql', import.meta.url), 'utf8')
+    await t.db.exec(upgrade)
+    await t.db.exec(upgrade)
+    const food = (user: string) => t.as(user, `select c.name, g.name as "group" from categories c
+      join groups g on g.id = c.group_id where lower(c.name) = 'food'`)
+    expect(await food(ALICE)).toEqual([{ name: 'Food', group: 'Essentials' }])
+    expect(await food(BOB)).toEqual([{ name: 'food', group: 'Lifestyle' }])
   })
 
   it('refuses bad amounts, future dates and repeated names', async () => {

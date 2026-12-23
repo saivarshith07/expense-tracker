@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { sortedGroups } from '../../domain/summary.ts'
+import { nextGroupPosition, sortedGroups } from '../../domain/summary.ts'
 import { useLedger } from '../../state/LedgerContext.tsx'
 import { Icon } from '../../ui/Icon.tsx'
 import { CategoryRow } from './CategoryRow.tsx'
@@ -11,7 +11,6 @@ export function CategoriesScreen() {
   const [adding, setAdding] = useState(false)
   const close = () => setAdding(false)
   const removed = ledger.categories.filter((c) => c.hidden)
-  const nextPosition = Math.max(-1, ...ledger.groups.map((g) => g.position)) + 1
 
   return (
     <>
@@ -23,7 +22,7 @@ export function CategoriesScreen() {
       </div>
       {adding && (
         <GroupForm title="New group" saveLabel="Add group" onDone={close}
-          onSave={(values) => actions.addGroup({ ...values, position: nextPosition })} />
+          onSave={(values) => actions.addGroup({ ...values, position: nextGroupPosition(ledger.groups) })} />
       )}
       <div className="columns">
         {sortedGroups(ledger.groups).map((g) => <GroupSection key={g.id} group={g} />)}

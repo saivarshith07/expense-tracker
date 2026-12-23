@@ -95,7 +95,7 @@ describe('demo store follows the same rules', () => {
     await store.addExpense(expense)
     await store.addExpense(expense)
     const { groups, categories, expenses } = await store.loadLedger()
-    expect([groups.length, categories.length, expenses.length]).toEqual([3, 16, 1])
+    expect([groups.length, categories.length, expenses.length]).toEqual([3, 17, 1])
     await expect(store.addCategory({ name: ' shoes', groupId: groups[0]!.id })).rejects.toMatchObject({ kind: 'duplicate' })
     await expect(store.deleteGroup(groups[0]!.id)).rejects.toMatchObject({ kind: 'in-use' })
     await expect(store.updateExpense({ ...expense, id: 'gone' })).rejects.toMatchObject({ kind: 'missing' })

@@ -5,6 +5,7 @@ import { button, openApp, pick, sheet, TODAY } from './helpers.tsx'
 
 const choose = (user: Parameters<typeof pick>[0], category: string) => pick(user, 'Category', category)
 const total = () => screen.getByRole('link', { name: /so far/ })
+const groupPill = (name: string) => within(screen.getByRole('group', { name: 'Group' })).getByRole('button', { name })
 const thisMonth = () => within(screen.getByRole('region', { name: 'This month' }))
 
 describe('first visit', () => {
@@ -99,19 +100,29 @@ describe('home', () => {
     open()
     await user.click(await screen.findByRole('button', { name: 'Shoes' }))
     expect(screen.getByLabelText('Category')).toHaveTextContent('Shoes')
-    expect(screen.getByLabelText('Group')).toHaveTextContent('Occasional')
+    expect(groupPill('Occasional')).toHaveAttribute('aria-pressed', 'true')
   })
 
-  it('creates a category in place, selects it, and offers no way to create a group', async () => {
+  it('keeps the shortcuts to the chosen group', async () => {
+    const { user, spend, open } = await openApp()
+    await spend('Shoes', 100)
+    await spend('Rent', 100)
+    open()
+    expect(await screen.findByRole('button', { name: 'Rent' })).toBeVisible()
+    await user.click(groupPill('Occasional'))
+    expect(screen.queryByRole('button', { name: 'Rent' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Shoes' })).toBeVisible()
+  })
+
+  it('creates a category in place and selects it', async () => {
     const { user, state, open } = await openApp()
     open()
     await user.type(await screen.findByLabelText('Amount'), '20')
     await user.click(button('+ New category'))
-    expect(screen.queryByRole('button', { name: /(new|add) group/i })).toBeNull()
     await user.selectOptions(within(screen.getByRole('group', { name: 'New category' })).getByLabelText('Group'), 'Lifestyle')
     await user.type(screen.getByLabelText('Category name'), 'Books{Enter}')
     await waitFor(() => expect(screen.getByLabelText('Category')).toHaveTextContent('Books'))
-    expect(screen.getByLabelText('Group')).toHaveTextContent('Lifestyle')
+    expect(groupPill('Lifestyle')).toHaveAttribute('aria-pressed', 'true')
     expect(state.ledger.expenses).toEqual([])
     expect(screen.getByLabelText('Amount')).toHaveValue('20')
   })
@@ -132,7 +143,9 @@ describe('group and category', () => {
     expect(names()).toEqual(expect.arrayContaining(['Rent', 'Restaurants', 'Shoes']))
     expect(sheet().getByText('Lifestyle')).toBeVisible()
     await user.click(sheet().getByRole('button', { name: 'Close' }))
-    await pick(user, 'Group', 'Lifestyle')
+    expect(groupPill('Lifestyle')).toHaveAttribute('aria-pressed', 'false')
+    await user.click(groupPill('Lifestyle'))
+    expect(groupPill('Lifestyle')).toHaveAttribute('aria-pressed', 'true')
     await user.click(screen.getByLabelText('Category'))
     expect(names()).toEqual(['Entertainment', 'Restaurants', 'Skincare'])
   })
@@ -140,20 +153,24 @@ describe('group and category', () => {
   it('fills in the group when a category is chosen first', async () => {
     const user = await open()
     await pick(user, 'Category', 'Shoes')
-    expect(screen.getByLabelText('Group')).toHaveTextContent('Occasional')
+    expect(groupPill('Occasional')).toHaveAttribute('aria-pressed', 'true')
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
   it('clears a category that is not in the newly chosen group, and keeps one that is', async () => {
     const user = await open()
     await pick(user, 'Category', 'Shoes')
-    await pick(user, 'Group', 'Occasional')
+    await user.click(groupPill('Occasional'))
     expect(screen.getByLabelText('Category')).toHaveTextContent('Shoes')
-    await pick(user, 'Group', 'Lifestyle')
+    await user.click(groupPill('Lifestyle'))
     expect(screen.getByLabelText('Category')).toHaveTextContent('Choose a category')
     await pick(user, 'Category', 'Skincare')
-    await pick(user, 'Group', 'All groups')
+    // Tapping the chosen group again clears it: the category stays and every group is listed again.
+    await user.click(groupPill('Lifestyle'))
+    expect(groupPill('Lifestyle')).toHaveAttribute('aria-pressed', 'false')
     expect(screen.getByLabelText('Category')).toHaveTextContent('Skincare')
+    await user.click(screen.getByLabelText('Category'))
+    expect(names()).toEqual(expect.arrayContaining(['Rent', 'Skincare', 'Shoes']))
   })
 
   it('searches the categories and takes the first match on Enter', async () => {
@@ -168,8 +185,25 @@ describe('group and category', () => {
 
   it('offers no search for a short list', async () => {
     const user = await open()
-    await user.click(screen.getByLabelText('Group'))
+    await user.click(groupPill('Lifestyle'))
+    await user.click(screen.getByLabelText('Category'))
     expect(sheet().queryByLabelText('Search')).toBeNull()
+  })
+
+  it('creates a group in place and selects it, without saving the expense', async () => {
+    const { user, state, store, open: show } = await openApp()
+    const addExpense = vi.spyOn(store, 'addExpense')
+    show()
+    await user.type(await screen.findByLabelText('Amount'), '20')
+    await pick(user, 'Category', 'Shoes')
+    await user.click(button('+ New group'))
+    await user.type(sheet().getByLabelText('Group name'), 'Travel{Enter}')
+    await waitFor(() => expect(groupPill('Travel')).toHaveAttribute('aria-pressed', 'true'))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.getByLabelText('Category')).toHaveTextContent('Choose a category')
+    expect(screen.getByLabelText('Amount')).toHaveValue('20')
+    expect(addExpense).not.toHaveBeenCalled()
+    expect(state.ledger.expenses).toEqual([])
   })
 })
 
@@ -189,7 +223,11 @@ describe('editing', () => {
     expect(state.ledger.expenses[0]!.cents).toBe(7000)
 
     await user.click(row)
-    await user.click(await screen.findByRole('button', { name: 'Delete expense' }))
+    const deleteButton = await screen.findByRole('button', { name: 'Delete expense' })
+    // Above the form, so it is in view without scrolling.
+    expect(deleteButton.compareDocumentPosition(screen.getByLabelText('Amount')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull()
+    await user.click(deleteButton)
     expect(state.ledger.expenses).toHaveLength(1)
     await user.click(button('Delete'))
     await waitFor(() => expect(state.ledger.expenses).toEqual([]))
@@ -206,10 +244,12 @@ describe('reports', () => {
     open()
     expect(await screen.findByText('$200')).toBeVisible()
     expect(screen.getByText('Without Occasional').parentElement).toHaveTextContent('$100')
-    await user.click(screen.getByRole('link', { name: /Occasional/ }))
+    await user.click(screen.getByRole('link', { name: /^Occasional/ }))
     expect(await screen.findByText('2 purchases')).toBeVisible()
     const purchases = screen.getByRole('list', { name: 'Purchases' })
     expect(within(purchases).getByRole('link', { name: /Running shoes/ })).toHaveTextContent(/Shoes · Old pair worn out/)
+    // With no name the category is the title, so the second line gives the group.
+    expect(within(purchases).getByRole('link', { name: /Bike servicing/ })).toHaveTextContent(/· Occasional/)
     await user.click(button(/^Bike servicing/))
     expect(within(purchases).getAllByRole('link')).toHaveLength(1)
   })

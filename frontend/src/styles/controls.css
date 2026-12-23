@@ -22,7 +22,7 @@ main:focus { outline: none; }
 
 .field { display: grid; gap: 6px; min-width: 0; }
 .label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-label, legend { font-weight: 600; font-size: .875rem; color: var(--soft); }
+label, legend, .label { font-weight: 600; font-size: .875rem; color: var(--soft); }
 input, select, textarea {
   width: 100%; min-width: 0; min-height: 48px; padding: 10px 14px; border: 1px solid var(--line);
   border-radius: var(--radius); background-color: var(--surface); color: var(--ink); font: inherit; font-weight: 500;
@@ -57,8 +57,9 @@ textarea { resize: vertical; }
 .dropdown:has(.tile) { padding-left: 8px; }
 .dropdown .grow { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dropdown[data-empty] .grow { color: var(--soft); }
-.dropdown .dot, .sheet .dot { flex: none; width: 10px; height: 10px; padding: 0; border-radius: 50%; background: var(--group, var(--soft)); }
-.dropdown .dot::before, .sheet .dot::before { content: none; }
+.chip .dot { flex: none; width: 10px; height: 10px; padding: 0; border-radius: 50%; background: var(--group, var(--soft)); }
+.chip .dot::before { content: none; }
+.chip[aria-pressed='true'] .dot { background: currentColor; }
 :is(input, select, textarea, .dropdown)[aria-invalid], .money-input:has([aria-invalid]) { border-color: var(--bad); }
 
 /* The list a dropdown opens: from the bottom on a phone, in the middle on a wide screen. */
@@ -75,14 +76,17 @@ body:has(.sheet[open]) { overflow: hidden; }
 .sheet input { border-color: transparent; background-color: var(--field); }
 .sheet-list { min-height: 0; overflow-y: auto; }
 .sheet-list .row { min-height: 52px; padding: 8px 10px; border-radius: var(--radius); }
-.sheet-list .dot { margin: 0 11px; }
 .sheet-list .muted { padding: 16px 10px; }
 .sheet-list .menu-title { padding: 12px 10px 4px; }
 @media (min-width: 900px) { .sheet { max-width: 420px; margin: auto; border-radius: 20px; } }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { gap: 6px; min-height: 36px; padding: 0 12px 0 10px; border: 0; border-radius: 10px; background: var(--sunk); font-weight: 500; font-size: .9375rem; overflow-wrap: anywhere; }
 .chip .icon { width: 17px; height: 17px; color: var(--group); }
-.chip[aria-pressed='true'] { background: var(--main); color: var(--on-main); }
+/* Shortcuts are outlined, so they don't read as a second row of group pills. */
+.chip.outline { background: none; box-shadow: inset 0 0 0 1px var(--line); white-space: nowrap; flex: none; }
+.recent { display: flex; align-items: center; gap: 8px; margin: -6px -16px; padding: 6px 16px; overflow-x: auto; scrollbar-width: none; }
+.recent::-webkit-scrollbar { display: none; }
+.chip[aria-pressed='true'] { background: var(--main); color: var(--on-main); box-shadow: none; }
 .chip[aria-pressed='true'] .icon { color: inherit; }
 
 .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }

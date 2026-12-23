@@ -6,7 +6,7 @@ import type { Account, Backend, Friend, Session, Store } from './store.ts'
 
 /** The same starting list as `start_account` in the database. */
 const PREDEFINED: [string, boolean, string[]][] = [
-  ['Essentials', false, ['Groceries', 'Rent', 'Bills', 'Fuel & transport', 'Toiletries']],
+  ['Essentials', false, ['Food', 'Groceries', 'Rent', 'Bills', 'Fuel & transport', 'Toiletries']],
   ['Lifestyle', false, ['Restaurants', 'Entertainment', 'Skincare']],
   ['Occasional', true,
     ['Clothes', 'Shoes', 'Bike servicing', 'Medical', 'Gifts', 'Repairs', 'Insurance', 'Other']],

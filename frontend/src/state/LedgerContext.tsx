@@ -9,7 +9,7 @@ export type LedgerActions = {
   deleteExpense(id: string): Promise<void>
   addCategory(input: Pick<Category, 'name' | 'groupId'>): Promise<Category>
   updateCategory(id: string, change: Partial<Omit<Category, 'id'>>): Promise<void>
-  addGroup(input: Omit<Group, 'id'>): Promise<void>
+  addGroup(input: Omit<Group, 'id'>): Promise<Group>
   updateGroup(id: string, change: Partial<Omit<Group, 'id'>>): Promise<void>
   deleteGroup(id: string): Promise<void>
   setCurrency(currency: string): Promise<void>
@@ -51,7 +51,7 @@ export function LedgerProvider({ store, initial, initialCurrency, children }: Pr
       async deleteExpense(id) { await save(store.deleteExpense(id), () => ({ type: 'expense-deleted', id })) },
       addCategory: (input) => save(store.addCategory(input), categorySaved),
       async updateCategory(id, change) { await save(store.updateCategory(id, change), categorySaved) },
-      async addGroup(input) { await save(store.addGroup(input), groupSaved) },
+      addGroup: (input) => save(store.addGroup(input), groupSaved),
       async updateGroup(id, change) { await save(store.updateGroup(id, change), groupSaved) },
       async deleteGroup(id) { await save(store.deleteGroup(id), () => ({ type: 'group-deleted', id })) },
       async setCurrency(next) { await store.setCurrency(next); setCurrency(next) },

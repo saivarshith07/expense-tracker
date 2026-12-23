@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { todayISO } from '../../domain/dates.ts'
 import { currencySymbol } from '../../domain/money.ts'
 import type { Expense } from '../../domain/types.ts'
@@ -15,10 +15,9 @@ type Props = {
   /** What was typed stays in place if this fails. */
   onSave: (expense: Expense) => Promise<void>
   onSaved: (expense: Expense) => void
-  children?: ReactNode
 }
 
-export function ExpenseForm({ initial, saveLabel, onSave, onSaved, children }: Props) {
+export function ExpenseForm({ initial, saveLabel, onSave, onSaved }: Props) {
   const { currency } = useLedger()
   const [draft, setDraft] = useState(initial)
   const [errors, setErrors] = useState<DraftErrors>({})
@@ -84,7 +83,6 @@ export function ExpenseForm({ initial, saveLabel, onSave, onSaved, children }: P
         <ErrorNote>{error}</ErrorNote>
         <button className="primary" disabled={pending}>{pending ? 'Saving…' : saveLabel}</button>
       </div>
-      {children && <div className="more">{children}</div>}
     </form>
   )
 }

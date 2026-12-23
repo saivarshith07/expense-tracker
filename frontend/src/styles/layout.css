@@ -46,7 +46,10 @@ small { display: block; font-size: .8125rem; font-weight: 400; color: var(--soft
 }
 .summary strong { color: var(--on-hero); font-size: 1.625rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .summary .icon { align-self: center; width: 18px; height: 18px; }
-.entry { display: grid; gap: 14px; width: 100%; max-width: 520px; padding: 18px 16px; }
+/* Not clipped like other cards, so the save button can stay in view while the form scrolls. */
+.card.entry { display: grid; gap: 14px; width: 100%; max-width: 520px; padding: 18px 16px; overflow: visible; }
+.page-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.page-head .confirm { flex: 1 1 100%; }
 .home .entry { max-width: none; margin-top: -78px; }
 
 /* Where this page leads back to. The menu already covers the top-level pages on a wide screen. */
@@ -61,7 +64,9 @@ small { display: block; font-size: .8125rem; font-weight: 400; color: var(--soft
 .gate h1 { font-size: 2.25rem; color: var(--main-ink); }
 .gate form { display: grid; gap: 16px; }
 .expense-form { display: grid; gap: 14px; }
-.save-bar, .more { display: grid; gap: 10px; }
+.save-bar { position: sticky; bottom: 0; display: grid; gap: 10px; margin: 0 -16px -18px; padding: 16px 16px calc(14px + env(safe-area-inset-bottom)); border-radius: 0 0 var(--card) var(--card);
+  /* Fades in, so fields sliding under the button don't end in a hard edge. */
+  background: linear-gradient(to bottom, transparent, var(--surface) 12px); }
 .invite { display: grid; gap: 12px; }
 
 @media (min-width: 900px) {
@@ -75,6 +80,7 @@ small { display: block; font-size: .8125rem; font-weight: 400; color: var(--soft
   .summary { grid-column: 1 / -1; margin: 0; padding: 20px 24px; border-radius: var(--card); }
   .summary strong { font-size: 2rem; }
   .home .entry { margin-top: 0; padding: 22px; }
+  .save-bar { position: static; margin: 0; padding: 0; background: none; }
 
   .report { grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch; }
   .report > .wide { grid-column: 1 / -1; }

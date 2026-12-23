@@ -7,7 +7,7 @@ import { ErrorNote } from '../../ui/Message.tsx'
 type Values = Pick<Group, 'name' | 'nowAndThen'>
 type Props = {
   title: string; saveLabel: string; initial?: Values
-  onSave: (values: Values) => Promise<void>; onDone: () => void; children?: ReactNode
+  onSave: (values: Values) => Promise<unknown>; onDone: () => void; children?: ReactNode
 }
 
 export function GroupForm({ title, saveLabel, initial, onSave, onDone, children }: Props) {
@@ -18,6 +18,8 @@ export function GroupForm({ title, saveLabel, initial, onSave, onDone, children 
 
   async function save(event: FormEvent) {
     event.preventDefault()
+    // When this is opened from the expense form, saving a group must not also save the expense.
+    event.stopPropagation()
     if (!name.trim()) { setInvalid('Enter a name.'); return }
     if (await submit(() => onSave({ name: name.trim(), nowAndThen }))) onDone()
   }

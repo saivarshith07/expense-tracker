@@ -43,7 +43,7 @@ Option 1 was recommended, and the owner went ahead with it. Hosting is GitHub Pa
 
 | Group | Test | Predefined categories |
 |---|---|---|
-| Essentials | Needed, most months | Groceries, Rent, Bills, Fuel & transport, Toiletries |
+| Essentials | Needed, most months | Food, Groceries, Rent, Bills, Fuel & transport, Toiletries |
 | Lifestyle | A choice, could cut back | Restaurants, Entertainment, Skincare |
 | Occasional | Now and then, often bigger | Clothes, Shoes, Bike servicing, Medical, Gifts, Repairs, Insurance, Other |
 
@@ -74,9 +74,9 @@ December so far              ₹35,499  >
 +----------------------------------+
 | Name        [ optional ]         |
 | Amount [ ₹ 450 ]  Date [ today ] |
-| Group       [ All groups  v ]    |
+| Group  (Essentials) (Lifestyle)  |
 | Category    [ choose one  v ]    |
-| (Gifts) (Skincare) (Restaurants) |
+| Recent: (Gifts) (Skincare) ...   |
 | + Add a description              |
 | [          Add expense         ] |
 +----------------------------------+
@@ -84,10 +84,12 @@ This month
   Running shoes    18 Dec · Shoes    ₹6,500
 ```
 
-- Name comes first and is optional. A blank name shows the category instead.
+- Name comes first and is optional. A blank name shows the category instead. The second line of a row says where it belongs: the category, or the group when the category is already the title.
 - The total opens the month report. The list shows every expense of this month, the last added first, and each opens for editing.
-- Group and Category are separate dropdowns (asked for by the owner). Group only shortens the category list and starts on "All groups", so a category can still be picked in one step, which fills in its group. Choosing another group clears a category that isn't in it.
-- Both open a list with icons: from the bottom on a phone, in the middle on a wide screen. Lists of eight or more can be searched. Editing an expense uses the same form.
+- Group and Category are separate (asked for by the owner). Group is a row of pills, because a handful of groups is quicker to tap than to open a list for. It only shortens the category list and the shortcuts. None is chosen at first, which lists everything, so a category can still be picked in one step, which selects its group. Tapping the chosen group again clears it. "+ New group" beside the pills adds a group without leaving the form and selects it (the owner first wanted group creation kept off this form, then asked for it here on 2026-12-23). Choosing another group clears a category that isn't in it.
+- Category opens a list with icons: from the bottom on a phone, in the middle on a wide screen. A list of eight or more can be searched. Editing an expense uses the same form.
+
+**Edit expense.** Opened by tapping an expense, which shows a pencil to say so. Delete sits beside the title and asks first. On a phone the save button stays pinned to the bottom of the screen, on the home page too. There is no Cancel: the back link does that.
 
 **Menu.** Add expense, then Reports (By month, By year), then Manage (Categories, Friends for the admin, Settings). Log out sits at the bottom, and in Settings too. A drawer behind a menu button on a phone, always in view on a wide screen.
 
@@ -97,7 +99,7 @@ This month
 
 **Look.** Blue and white ("look A", chosen by the owner from three), with the Figtree typeface bundled in the site. Follows the device's light or dark setting.
 
-- The shortcuts under Category are the last three different categories used. **(call)**
+- The "Recent" shortcuts under Category are the last three different categories used, outlined and on one line so they don't read as more group pills. **(call)**
 - "+ New category" adds a category, not a group. It asks only for a name and one of the existing groups, without leaving the screen, then selects the new category.
 - If saving fails, the form stays filled in with a clear message and a retry.
 - Deleting an expense asks for confirmation.
