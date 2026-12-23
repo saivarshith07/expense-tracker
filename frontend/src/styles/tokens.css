@@ -6,8 +6,9 @@
   --main: #2b4bf2; --on-main: #fff; --main-ink: #2b4bf2;
   --hero: #2b4bf2; --on-hero: #fff; --hero-soft: #d3dbff; --hero-line: #5069f5;
   --bad: #b3261e; --bad-soft: #fbeae8; --note: #fdf3dc; --on-note: #5b4306; --good-soft: #e2f5ea;
-  --group-0: #17846a; --group-1: #5a55d2; --group-2: #cf5226; --group-3: #a96f0c;
-  --group-4: #2473b3; --group-5: #b53873; --group-6: #667a1a; --group-7: #64706d;
+  /* Seven group colours, in an order checked so neighbours stay apart for colour-blind readers too. */
+  --group-0: #00b894; --group-1: #6a4ce2; --group-2: #f47230; --group-3: #257de0;
+  --group-4: #f2a600; --group-5: #ee7fac; --group-6: #008a17;
   --toast: #131a33; --on-toast: #fff; --toast-action: #b3c1ff;
   --radius: 12px; --card: 18px; --tap: 44px;
   --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%237b84a3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E");
@@ -23,8 +24,8 @@
     --hero: #2440d6; --on-hero: #fff; --hero-soft: #c9d2ff; --hero-line: #4a62e6;
     --toast: #eef1ff; --on-toast: #131a33; --toast-action: #2b4bf2;
     --bad: #ff9c92; --bad-soft: #3a1f1c; --note: #3a3018; --on-note: #f3dca3; --good-soft: #17342a;
-    --group-0: #3fb795; --group-1: #918df0; --group-2: #ee7d53; --group-3: #d9a03d;
-    --group-4: #5ba6e0; --group-5: #e2709f; --group-6: #a1b752; --group-7: #98a5a1;
+    --group-0: #00a888; --group-1: #9887ef; --group-2: #e76624; --group-3: #338ced;
+    --group-4: #d28e05; --group-5: #e24d8b; --group-6: #0aac23;
   }
 }
 :root[data-theme='dark'] {
@@ -34,8 +35,8 @@
   --hero: #2440d6; --on-hero: #fff; --hero-soft: #c9d2ff; --hero-line: #4a62e6;
   --toast: #eef1ff; --on-toast: #131a33; --toast-action: #2b4bf2;
   --bad: #ff9c92; --bad-soft: #3a1f1c; --note: #3a3018; --on-note: #f3dca3; --good-soft: #17342a;
-  --group-0: #3fb795; --group-1: #918df0; --group-2: #ee7d53; --group-3: #d9a03d;
-  --group-4: #5ba6e0; --group-5: #e2709f; --group-6: #a1b752; --group-7: #98a5a1;
+  --group-0: #00a888; --group-1: #9887ef; --group-2: #e76624; --group-3: #338ced;
+  --group-4: #d28e05; --group-5: #e24d8b; --group-6: #0aac23;
 }
 :root[data-theme='light'] { color-scheme: light; }
 :root[data-theme='dark'] { color-scheme: dark; }

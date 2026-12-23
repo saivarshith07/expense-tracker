@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { toCsv } from '../../src/domain/csv.ts'
 import { dayLabel, isValidPeriod, shiftPeriod, todayISO } from '../../src/domain/dates.ts'
 import { currencySymbol, formatMoney, parseAmount } from '../../src/domain/money.ts'
+import { insightsFor, rangeFor, rangeLabel, shiftRange, wholeShares } from '../../src/domain/insights.ts'
 import { newId } from '../../src/domain/newId.ts'
 import { searchExpenses } from '../../src/domain/search.ts'
 import {
@@ -61,6 +62,83 @@ describe('order and signs', () => {
   })
   it.each([['INR', '₹'], ['USD', '$'], ['EUR', '€']])('shows %s as %s', (currency, sign) =>
     expect(currencySymbol(currency)).toBe(sign))
+})
+
+describe('insights', () => {
+  // 23 December 2026 is a Wednesday.
+  const today = '2026-12-23'
+  it('finds the Monday-to-Sunday week, the month and the year around a date', () => {
+    expect(rangeFor('week', today)).toEqual({ view: 'week', start: '2026-12-21', end: '2026-12-27' })
+    expect(rangeFor('week', '2026-12-21').start).toBe('2026-12-21')
+    expect(rangeFor('week', '2026-12-27').start).toBe('2026-12-21')
+    expect(rangeFor('week', '2027-01-01')).toEqual({ view: 'week', start: '2026-12-28', end: '2027-01-03' })
+    expect(rangeFor('month', '2028-02-10')).toEqual({ view: 'month', start: '2028-02-01', end: '2028-02-29' })
+    expect(rangeFor('year', today)).toEqual({ view: 'year', start: '2026-01-01', end: '2026-12-31' })
+  })
+  it('steps to the one before and after, across a year end', () => {
+    expect(shiftRange(rangeFor('week', today), -1).start).toBe('2026-12-14')
+    expect(shiftRange(rangeFor('week', today), 2).start).toBe('2027-01-04')
+    expect(shiftRange(rangeFor('month', today), 1)).toEqual({ view: 'month', start: '2027-01-01', end: '2027-01-31' })
+    expect(shiftRange(rangeFor('year', today), -1).start).toBe('2025-01-01')
+  })
+  it('names this week and last week, and dates the rest', () => {
+    expect(rangeLabel(rangeFor('week', today), today)).toBe('This week')
+    expect(rangeLabel(rangeFor('week', '2026-12-16'), today)).toBe('Last week')
+    expect(rangeLabel(rangeFor('week', '2026-12-02'), today)).toMatch(/30.*6/)
+    expect(rangeLabel(rangeFor('year', today), today)).toBe('2026')
+  })
+
+  const ledger: Ledger = {
+    groups: [
+      { id: 'life', name: 'Lifestyle', nowAndThen: false, position: 1 },
+      { id: 'need', name: 'Essentials', nowAndThen: false, position: 0 },
+    ],
+    categories: [
+      { id: 'rent', groupId: 'need', name: 'Rent', hidden: false },
+      { id: 'out', groupId: 'life', name: 'Restaurants', hidden: false },
+    ],
+    expenses: [
+      { id: '1', categoryId: 'out', cents: 50000, date: '2026-12-14', name: 'Dinner', description: null },
+      { id: '2', categoryId: 'out', cents: 30000, date: '2026-12-15', name: null, description: null },
+      { id: '3', categoryId: 'out', cents: 200000, date: '2026-12-17', name: 'Party', description: null },
+      { id: '4', categoryId: 'out', cents: 80000, date: '2026-12-21', name: 'Dinner', description: null },
+      { id: '5', categoryId: 'out', cents: 60050, date: '2026-12-22', name: ' dinner ', description: null },
+      { id: '6', categoryId: 'rent', cents: 1000000, date: '2026-12-23', name: null, description: null },
+    ],
+  }
+
+  it('sums a week still running and compares it with the same days of the week before', () => {
+    const found = insightsFor(ledger, rangeFor('week', today), today)
+    expect(found).toMatchObject({ total: 1140050, count: 3, partial: true, previous: 80000, dailyAverage: 380000 })
+    expect(found.biggest?.id).toBe('6')
+    expect(found.buckets.map((b) => b.cents)).toEqual([80000, 60050, 1000000, 0, 0, 0, 0])
+  })
+  it('keeps groups in their own order, ranks categories by amount, and counts names whatever their capitals', () => {
+    const found = insightsFor(ledger, rangeFor('week', today), today)
+    expect(found.groups.map((g) => [g.group.name, g.cents, g.count])).toEqual([['Essentials', 1000000, 1], ['Lifestyle', 140050, 2]])
+    expect(found.categories.map((c) => [c.category.name, c.count])).toEqual([['Rent', 1], ['Restaurants', 2]])
+    expect(found.names).toEqual([{ name: 'dinner', cents: 140050, count: 2 }])
+  })
+  it('compares a finished week with the whole week before, and has nothing to compare when that was empty', () => {
+    const lastWeek = insightsFor(ledger, rangeFor('week', '2026-12-16'), today)
+    expect(lastWeek).toMatchObject({ total: 280000, partial: false, previous: null, dailyAverage: 40000 })
+    const finished = insightsFor(ledger, rangeFor('week', today), '2027-01-10')
+    expect(finished).toMatchObject({ partial: false, previous: 280000 })
+  })
+  it('rounds a split to whole percentages that still add up to 100', () => {
+    // 77.37, 10.49 and 12.14: the spare point goes to the one that lost most to rounding down.
+    expect(wholeShares([129420, 17553, 20300])).toEqual([77, 11, 12])
+    expect(wholeShares([1, 1, 1])).toEqual([34, 33, 33])
+    expect(wholeShares([999, 1])).toEqual([100, 0])
+    expect(wholeShares([0, 0])).toEqual([0, 0])
+    expect(wholeShares([])).toEqual([])
+  })
+  it('gives a bar for every month of a year and every day of a month', () => {
+    expect(insightsFor(ledger, rangeFor('year', today), today).buckets.map((b) => b.cents)).toEqual([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1420050])
+    const month = insightsFor(ledger, rangeFor('month', today), today).buckets
+    expect(month).toHaveLength(31)
+    expect(month[13]).toMatchObject({ key: '2026-12-14', label: '14', cents: 50000 })
+  })
 })
 
 describe('search', () => {

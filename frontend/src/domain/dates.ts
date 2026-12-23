@@ -54,6 +54,21 @@ export function dayLabel(date: string, today = todayISO()): string {
   })
 }
 
+export function addDays(date: string, days: number): string {
+  const moved = localDate(date)
+  moved.setDate(moved.getDate() + days)
+  return todayISO(moved)
+}
+
+/** Whole days from one date to another. Rounded, so a clock change in between doesn't matter. */
+export const daysBetween = (from: string, to: string): number =>
+  Math.round((localDate(to).getTime() - localDate(from).getTime()) / 86_400_000)
+
+/** Monday is 0, Sunday is 6. */
+export const weekdayOf = (date: string): number => (localDate(date).getDay() + 6) % 7
+
+export const shortWeekday = (date: string): string => localDate(date).toLocaleDateString(undefined, { weekday: 'short' })
+
 export const shortMonth = (index: number) =>
   new Date(2000, index, 1).toLocaleDateString(undefined, { month: 'short' })
 

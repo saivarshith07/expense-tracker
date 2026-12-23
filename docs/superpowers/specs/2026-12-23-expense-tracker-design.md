@@ -97,7 +97,17 @@ This month
 
 **Search.** Its own page, one tap away from a magnifier that is always in the top bar on a phone, and in the menu. It looks through every expense, not only this month, and says how many match and what they add up to. Every word typed must match: in the name, category, group or description, or as the amount (exactly, or as its whole part, so "1250" finds 1,250.50). The search is kept in the address, so coming back from an expense returns to the same results.
 
-**Menu.** Add expense and Search, then Reports (By month, By year), then Manage (Categories, Friends for the admin, Settings). Log out sits at the bottom, and in Settings too. A drawer behind a menu button on a phone, always in view on a wide screen.
+**Insights.** The owner called this the most important part. One page for a week (Monday to Sunday), a month or a year, with arrows to earlier ones.
+
+- The total, and how it compares with the period before. While a period is still running it is compared with the same number of days of the one before, so a half-finished week isn't flattered.
+- Three figures: the daily average, the number of expenses, and the biggest one.
+- A column chart of spending by day, or by month in the year view. Tapping a column reads out its day and amount, because a phone can't hover.
+- A ring chart of the split between groups, asked for by the owner as a pie chart. The list under it gives every name, share and amount, so nothing depends on colour, and the shares always add up to 100.
+- Top categories and the names bought most, each with how many times, the usual amount and the total. A row opens a search for it.
+
+The group colours are seven hues checked so that neighbouring ones stay apart for colour-blind readers, in light and dark. An eighth group repeats the first colour.
+
+**Menu.** Add expense, Insights and Search, then Reports (By month, By year), then Manage (Categories, Friends for the admin, Settings). Log out sits at the bottom, and in Settings too. A drawer behind a menu button on a phone, always in view on a wide screen.
 
 **Going back.** Every page except the home page starts with a back link that names where it leads: reports, Categories and Settings lead home, a group leads to its month or year, Friends leads to Settings, and an expense returns to the list it was opened from.
 

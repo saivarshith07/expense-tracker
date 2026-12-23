@@ -6,7 +6,7 @@
 
 .stepper { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .stepper > :nth-child(2) { font-size: 1.25rem; text-align: center; }
-.switch { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 12px; background: var(--sunk); }
+.switch { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 4px; border-radius: 12px; background: var(--sunk); }
 .switch a { display: grid; place-items: center; min-height: 40px; border-radius: 9px; color: var(--soft); font-weight: 500; text-decoration: none; }
 .switch a[aria-current] { background: var(--surface); color: var(--ink); font-weight: 650; }
 
@@ -63,3 +63,40 @@ button.add-row > .icon { color: inherit; }
 .months .money { text-align: right; }
 .unused { color: var(--soft); }
 .unused .money { font-weight: 400; }
+
+/* Insights */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 10px; margin: 0; }
+.tiles > div { display: grid; align-content: start; gap: 2px; min-width: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--card); background: var(--surface); }
+.tiles dt { font-size: .8125rem; color: var(--soft); }
+.tiles dd { margin: 0; font-size: 1.125rem; font-weight: 700; overflow-wrap: anywhere; }
+
+.readout { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; color: var(--soft); }
+.readout strong { color: var(--ink); font-size: 1.125rem; }
+.plot { display: flex; gap: 2px; height: 150px; margin-top: 12px; }
+.plot button { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 4px; background: none; }
+/* Never wider than 24px, rounded only at the top, and standing on one baseline. */
+.column { width: min(24px, 100%); height: max(2px, calc((100% - 20px) * var(--share))); border-radius: 4px 4px 0 0; background: var(--main-ink); opacity: .45; }
+.plot [aria-pressed='true'] .column { opacity: 1; }
+.tick { height: 14px; font-size: .6875rem; font-weight: 500; line-height: 14px; color: var(--soft); white-space: nowrap; }
+
+.donut { display: grid; gap: 16px; align-items: center; }
+.ring { position: relative; width: min(190px, 60%); margin: 0 auto; }
+.ring svg { display: block; width: 100%; }
+.ring circle { stroke: var(--group, var(--soft)); }
+.ring p { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.ring strong { font-size: 1.0625rem; font-variant-numeric: tabular-nums; }
+.legend li { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 0; font-weight: 600; }
+.legend li + li { border-top: 1px solid var(--line); }
+.legend .share { min-width: 3em; text-align: right; color: var(--soft); font-weight: 500; font-variant-numeric: tabular-nums; }
+.legend .money { min-width: 5.5em; text-align: right; }
+
+.ranked li + li { border-top: 1px solid var(--line); }
+.ranked .row { min-height: 60px; }
+.meter { display: block; height: 6px; margin-top: 6px; border-radius: 3px; background: var(--sunk); overflow: hidden; }
+.meter::after { content: ''; display: block; height: 100%; width: calc(100% * var(--share)); min-width: 3px; border-radius: 3px; background: var(--main-ink); }
+.card > .add-row { border-top: 1px solid var(--line); justify-content: center; }
+@media (min-width: 900px) {
+  .insights { grid-template-columns: 1fr 1fr; column-gap: 20px; }
+  .insights > :not(.wide):not(.tiles):not(.hero) { grid-column: 1 / -1; }
+  .insights > .wide { grid-column: auto; }
+}

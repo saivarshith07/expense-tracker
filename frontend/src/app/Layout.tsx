@@ -12,7 +12,7 @@ type Item = { to: string; icon: IconName; label: string }
 type Section = { title?: string; items: Item[] }
 
 const sections = (admin: boolean): Section[] => [
-  { items: [{ to: '/', icon: 'plus', label: 'Add expense' }, { to: '/search', icon: 'search', label: 'Search' }] },
+  { items: [{ to: '/', icon: 'plus', label: 'Add expense' }, { to: '/insights', icon: 'insights', label: 'Insights' }, { to: '/search', icon: 'search', label: 'Search' }] },
   { title: 'Reports', items: [{ to: '/month', icon: 'month', label: 'By month' }, { to: '/year', icon: 'year', label: 'By year' }] },
   {
     title: 'Manage',
