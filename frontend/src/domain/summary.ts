@@ -98,6 +98,20 @@ export function yearAverage(expenses: Expense[], year: Period, today: string): n
   return Math.round(sum(inYear) / span / 100) * 100
 }
 
+/** Names typed before, the latest first, each once whatever its capitals. For suggesting while typing. */
+export function pastNames(expenses: Expense[], limit = 50): string[] {
+  const seen = new Set<string>()
+  const names: string[] = []
+  for (const { name } of newestFirst(expenses)) {
+    const key = name?.trim().toLowerCase()
+    if (!name || !key || seen.has(key)) continue
+    seen.add(key)
+    names.push(name.trim())
+    if (names.length === limit) break
+  }
+  return names
+}
+
 /** The last few different categories used, newest first, skipping hidden ones. */
 export function recentCategories(ledger: Ledger, limit = 3): Category[] {
   const visible = new Map(ledger.categories.filter((c) => !c.hidden).map((c) => [c.id, c]))

@@ -8,6 +8,7 @@
   --bad: #b3261e; --bad-soft: #fbeae8; --note: #fdf3dc; --on-note: #5b4306; --good-soft: #e2f5ea;
   --group-0: #17846a; --group-1: #5a55d2; --group-2: #cf5226; --group-3: #a96f0c;
   --group-4: #2473b3; --group-5: #b53873; --group-6: #667a1a; --group-7: #64706d;
+  --toast: #131a33; --on-toast: #fff; --toast-action: #b3c1ff;
   --radius: 12px; --card: 18px; --tap: 44px;
   --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%237b84a3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E");
   font: 16px/1.45 'Figtree Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -18,6 +19,7 @@
     --ink: #eef1ff; --soft: #9aa3c2; --line: #262e4a;
     --main: #4361f5; --on-main: #fff; --main-ink: #a3b4ff;
     --hero: #2440d6; --on-hero: #fff; --hero-soft: #c9d2ff; --hero-line: #4a62e6;
+    --toast: #eef1ff; --on-toast: #131a33; --toast-action: #2b4bf2;
     --bad: #ff9c92; --bad-soft: #3a1f1c; --note: #3a3018; --on-note: #f3dca3; --good-soft: #17342a;
     --group-0: #3fb795; --group-1: #918df0; --group-2: #ee7d53; --group-3: #d9a03d;
     --group-4: #5ba6e0; --group-5: #e2709f; --group-6: #a1b752; --group-7: #98a5a1;

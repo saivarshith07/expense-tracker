@@ -12,6 +12,7 @@ import { MonthScreen } from '../features/reports/MonthScreen.tsx'
 import { YearScreen } from '../features/reports/YearScreen.tsx'
 import { SettingsScreen } from '../features/settings/SettingsScreen.tsx'
 import { LedgerProvider } from '../state/LedgerContext.tsx'
+import { UndoProvider } from '../state/UndoContext.tsx'
 import { useStart } from '../state/useStart.ts'
 import { Layout } from './Layout.tsx'
 
@@ -35,6 +36,7 @@ export function App({ backend }: { backend: Backend }) {
     case 'ready':
       return (
         <LedgerProvider key={start.userId} store={store} initial={start.ledger} initialCurrency={start.currency}>
+          <UndoProvider>
           <HashRouter>
             <Routes>
               <Route element={<Layout admin={start.admin} session={session} />}>
@@ -50,6 +52,7 @@ export function App({ backend }: { backend: Backend }) {
               </Route>
             </Routes>
           </HashRouter>
+          </UndoProvider>
         </LedgerProvider>
       )
   }

@@ -1,6 +1,7 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useId, useRef, useState, type FormEvent } from 'react'
 import { todayISO } from '../../domain/dates.ts'
 import { currencySymbol } from '../../domain/money.ts'
+import { pastNames } from '../../domain/summary.ts'
 import type { Expense } from '../../domain/types.ts'
 import { useLedger } from '../../state/LedgerContext.tsx'
 import { useSubmit } from '../../state/useSubmit.ts'
@@ -18,7 +19,8 @@ type Props = {
 }
 
 export function ExpenseForm({ initial, saveLabel, onSave, onSaved }: Props) {
-  const { currency } = useLedger()
+  const { ledger, currency } = useLedger()
+  const namesId = useId()
   const [draft, setDraft] = useState(initial)
   const [errors, setErrors] = useState<DraftErrors>({})
   const [describing, setDescribing] = useState(initial.description !== '')
@@ -45,8 +47,12 @@ export function ExpenseForm({ initial, saveLabel, onSave, onSaved }: Props) {
     <form ref={form} onSubmit={save} noValidate className="expense-form">
       <Field label="Name (optional)">
         {(control) => (
-          <input {...control} maxLength={80} autoComplete="off" placeholder="e.g. Running shoes"
-            value={draft.name} onChange={(e) => set({ name: e.target.value })} />
+          <>
+            <input {...control} maxLength={80} autoComplete="off" placeholder="e.g. Running shoes" list={namesId}
+              value={draft.name} onChange={(e) => set({ name: e.target.value })} />
+            {/* Offering names used before saves typing and keeps "Dinner" spelt one way. */}
+            <datalist id={namesId}>{pastNames(ledger.expenses).map((name) => <option key={name} value={name} />)}</datalist>
+          </>
         )}
       </Field>
       <div className="pair">

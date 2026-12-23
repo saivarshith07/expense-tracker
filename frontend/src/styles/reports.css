@@ -41,12 +41,14 @@ button.row[aria-pressed='true'] { background: color-mix(in srgb, var(--group, va
 .tile .icon { width: 20px; height: 20px; }
 .tile.small { width: 32px; height: 32px; border-radius: 10px; }
 .tile.small .icon { width: 17px; height: 17px; }
+/* The heading over one day's expenses, with that day's total. */
+.rows .day { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 7px 16px; background: var(--sunk); }
+.day h3, .day .money { font-size: .8125rem; font-weight: 700; color: var(--soft); }
 /* An expense row: the link opens it, the bin beside it deletes it. */
 .purchase { gap: 0; min-height: 0; padding: 0 6px 0 0; }
 .purchase .open { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; min-height: 60px; padding: 10px 4px 10px 16px; text-decoration: none; }
 .purchase .icon-button { width: 40px; height: 40px; }
 .purchase .icon-button .icon { width: 19px; height: 19px; }
-.purchase .confirm { flex: 1 1 100%; margin: 0 10px 12px 16px; }
 .edit-hint { display: flex; color: var(--soft); }
 .edit-hint .icon { width: 16px; height: 16px; }
 .group > .heading, .group > h2 { padding: 8px 8px 8px 16px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--group, var(--soft)) 9%, var(--surface)); }

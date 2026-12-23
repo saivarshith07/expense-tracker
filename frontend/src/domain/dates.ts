@@ -42,6 +42,18 @@ export function monthName(month: Period, today = todayISO()): string {
   })
 }
 
+/** "Today", "Yesterday", or the weekday and date: the heading over one day's expenses. */
+export function dayLabel(date: string, today = todayISO()): string {
+  if (date === today) return 'Today'
+  const yesterday = localDate(today)
+  yesterday.setDate(yesterday.getDate() - 1)
+  if (date === todayISO(yesterday)) return 'Yesterday'
+  const sameYear = yearOf(date) === yearOf(today)
+  return localDate(date).toLocaleDateString(undefined, {
+    weekday: 'short', day: 'numeric', month: 'short', ...(sameYear ? {} : { year: 'numeric' }),
+  })
+}
+
 export const shortMonth = (index: number) =>
   new Date(2000, index, 1).toLocaleDateString(undefined, { month: 'short' })
 

@@ -9,8 +9,6 @@ import { PeriodStepper } from '../../ui/PeriodStepper.tsx'
 import { GroupBars } from './GroupBars.tsx'
 import { PurchaseList } from './PurchaseList.tsx'
 
-const LATEST = 5
-
 export function MonthScreen() {
   const { ledger, currency } = useLedger()
   const { period } = useParams()
@@ -18,7 +16,7 @@ export function MonthScreen() {
   const current = monthOf(today)
   const month = isValidPeriod(period) && isMonth(period) ? period : current
   const summary = summarise(ledger, month)
-  const latest = newestFirst(ledger.expenses.filter((e) => isInPeriod(e.date, month))).slice(0, LATEST)
+  const purchases = newestFirst(ledger.expenses.filter((e) => isInPeriod(e.date, month)))
   return (
     <>
       <PeriodStepper period={month} current={current} linkTo={(p) => `/month/${p}`} />
@@ -40,9 +38,9 @@ export function MonthScreen() {
             )}
           </div>
           <GroupBars summary={summary} period={month} />
-          <section className="wide" aria-label="Latest">
-            <h2>Latest</h2>
-            <PurchaseList expenses={latest} />
+          <section className="wide" aria-label="Purchases">
+            <h2>Purchases</h2>
+            <PurchaseList expenses={purchases} />
           </section>
         </div>
       )}

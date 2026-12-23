@@ -6,6 +6,7 @@ import { useSubmit } from '../state/useSubmit.ts'
 import { Icon, type IconName } from '../ui/Icon.tsx'
 import { ErrorNote } from '../ui/Message.tsx'
 import { BackLink } from './BackLink.tsx'
+import { UndoBar } from './UndoBar.tsx'
 
 type Item = { to: string; icon: IconName; label: string }
 type Section = { title?: string; items: Item[] }
@@ -91,6 +92,7 @@ export function Layout({ admin, session }: { admin: boolean; session: Session })
         <BackLink />
         <Outlet />
       </main>
+      <UndoBar />
     </div>
   )
 }

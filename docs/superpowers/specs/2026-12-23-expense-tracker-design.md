@@ -84,14 +84,16 @@ This month
   Running shoes    18 Dec · Shoes    ₹6,500
 ```
 
-- Name comes first and is optional. A blank name shows the category instead. The second line of a row says where it belongs: the category, or the group when the category is already the title.
+- Name comes first and is optional. Names typed before are offered while typing, which also keeps one spelling for later counting. A blank name shows the category instead. The second line of a row says where it belongs: the category, or the group when the category is already the title.
 - The total opens the month report. The list shows every expense of this month, the last added first, and each opens for editing.
 - Group and Category are separate (asked for by the owner). Group is a row of pills, because a handful of groups is quicker to tap than to open a list for. It only shortens the category list and the shortcuts. None is chosen at first, which lists everything, so a category can still be picked in one step, which selects its group. Tapping the chosen group again clears it. "+ New group" beside the pills adds a group without leaving the form and selects it (the owner first wanted group creation kept off this form, then asked for it here on 2026-12-23). Choosing another group clears a category that isn't in it.
 - Category opens a list with icons: from the bottom on a phone, in the middle on a wide screen. A list of eight or more can be searched. Editing an expense uses the same form.
 
-**Expense rows.** Tapping a row opens it for editing, and a pencil says so. A bin at the end of the row deletes it in place, after asking with the name and amount (asked for by the owner).
+**Expense rows.** Listed under a heading for each day ("Today", "Yesterday", then the weekday and date) with that day's total, so the date isn't repeated on every row. Tapping a row opens it for editing, and a pencil says so. A bin at the end of the row deletes it in place (asked for by the owner).
 
-**Edit expense.** Opened by tapping an expense. Delete sits beside the title and asks first. On a phone the save button stays pinned to the bottom of the screen, on the home page too. There is no Cancel: the back link does that.
+**Deleting.** An expense is deleted at once, and a bar at the top offers Undo for eight seconds. This replaced an "are you sure?" question: it is quicker, and a question soon gets tapped through unread. Removing a friend still asks first.
+
+**Edit expense.** Opened by tapping an expense. Delete sits beside the title. On a phone the save button stays pinned to the bottom of the screen, on the home page too. There is no Cancel: the back link does that.
 
 **Menu.** Add expense, then Reports (By month, By year), then Manage (Categories, Friends for the admin, Settings). Log out sits at the bottom, and in Settings too. A drawer behind a menu button on a phone, always in view on a wide screen.
 
@@ -107,7 +109,7 @@ This month
 - Deleting an expense asks for confirmation.
 - After saving, show a short confirmation and clear the form for the next one. **(call)**
 
-**By month.** Total, difference from last month (for the current month, compared with the same days of last month, so a half-finished month is not misleading **(call)**), each group with its total, and the total without the "now and then" groups (at first, just Occasional). The five latest purchases of the month. Previous and next month.
+**By month.** Total, difference from last month (for the current month, compared with the same days of last month, so a half-finished month is not misleading **(call)**), each group with its total, and the total without the "now and then" groups (at first, just Occasional). Every purchase of the month, by day. Previous and next month.
 
 **Year.** Total, average per month, each group's total, and all 12 months. Tapping a month opens it.
 The average divides by the months from the first month with an expense that year to the current month (or December for past years). **(call)**

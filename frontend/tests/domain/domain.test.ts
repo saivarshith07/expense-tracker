@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest'
 import { toCsv } from '../../src/domain/csv.ts'
-import { isValidPeriod, shiftPeriod, todayISO } from '../../src/domain/dates.ts'
+import { dayLabel, isValidPeriod, shiftPeriod, todayISO } from '../../src/domain/dates.ts'
 import { currencySymbol, formatMoney, parseAmount } from '../../src/domain/money.ts'
 import { newId } from '../../src/domain/newId.ts'
 import {
-  compareWithLastMonth, monthTotals, newestFirst, recentCategories, summarise, yearAverage,
+  compareWithLastMonth, monthTotals, newestFirst, pastNames, recentCategories, summarise, yearAverage,
 } from '../../src/domain/summary.ts'
 import type { Expense, Ledger } from '../../src/domain/types.ts'
 
@@ -60,6 +60,22 @@ describe('order and signs', () => {
   })
   it.each([['INR', '₹'], ['USD', '$'], ['EUR', '€']])('shows %s as %s', (currency, sign) =>
     expect(currencySymbol(currency)).toBe(sign))
+})
+
+describe('day headings and name suggestions', () => {
+  it('says Today and Yesterday, also across a month end, and dates the rest', () => {
+    expect(dayLabel('2026-03-01', '2026-03-01')).toBe('Today')
+    expect(dayLabel('2026-02-28', '2026-03-01')).toBe('Yesterday')
+    expect(dayLabel('2026-02-27', '2026-03-01')).toMatch(/27/)
+    expect(dayLabel('2026-02-27', '2026-03-01')).not.toMatch(/2026|day$/)
+    expect(dayLabel('2025-12-31', '2026-03-01')).toMatch(/2025/)
+  })
+  it('offers each past name once, the latest first, and skips blank ones', () => {
+    const named = (id: string, name: string | null) => ({ id, name, date: '2026-12-05', categoryId: 'c', cents: 1, description: null })
+    const added = [named('1', 'Dinner'), named('2', 'Lunch'), named('3', null), named('4', ' dinner '), named('5', '  ')]
+    expect(pastNames(added)).toEqual(['dinner', 'Lunch'])
+    expect(pastNames(added, 1)).toEqual(['dinner'])
+  })
 })
 
 describe('dates', () => {

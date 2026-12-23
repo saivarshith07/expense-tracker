@@ -42,22 +42,23 @@ describe('home', () => {
     expect(thisMonth().getAllByRole('link').map((row) => row.textContent)).toEqual([
       expect.stringContaining('Running shoes'), expect.stringContaining('Weekly shop'),
     ])
+    expect(thisMonth().getByRole('heading', { name: 'Today' }).parentElement).toHaveTextContent('$165')
   })
 
-  it('deletes an expense from its row, asking first', async () => {
+  it('deletes an expense from its row at once and can bring it back', async () => {
     const { user, state, spend, open } = await openApp()
     await spend('Groceries', 10000, { name: 'Weekly shop' })
     await spend('Shoes', 6500)
     open()
     await user.click(await screen.findByRole('button', { name: 'Delete Weekly shop' }))
-    expect(screen.getByText('Delete Weekly shop, $100? This can’t be undone.')).toBeVisible()
-    await user.click(button('Keep'))
-    expect(state.ledger.expenses).toHaveLength(2)
-    await user.click(button('Delete Weekly shop'))
-    await user.click(button('Delete'))
     await waitFor(() => expect(total()).toHaveTextContent('$65'))
     expect(thisMonth().getAllByRole('link').map((row) => row.textContent)).toEqual([expect.stringContaining('Shoes')])
     expect(state.ledger.expenses).toHaveLength(1)
+    expect(screen.getByText('Deleted Weekly shop, $100')).toBeVisible()
+    await user.click(button('Undo'))
+    await waitFor(() => expect(total()).toHaveTextContent('$165'))
+    expect(state.ledger.expenses).toEqual(expect.arrayContaining([expect.objectContaining({ name: 'Weekly shop', cents: 10000 })]))
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull()
   })
 
   it('keeps the row and says why when deleting fails', async () => {
@@ -66,10 +67,35 @@ describe('home', () => {
     store.deleteExpense = vi.fn(async () => { throw new StoreError('offline') })
     open()
     await user.click(await screen.findByRole('button', { name: 'Delete Shoes' }))
-    await user.click(button('Delete'))
     expect(await screen.findByRole('alert')).toHaveTextContent(/offline/)
     expect(thisMonth().getAllByRole('link')).toHaveLength(1)
     expect(state.ledger.expenses).toHaveLength(1)
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull()
+  })
+
+  it('keeps offering Undo when bringing an expense back fails', async () => {
+    const { user, state, store, spend, open } = await openApp()
+    await spend('Shoes', 6500)
+    open()
+    await user.click(await screen.findByRole('button', { name: 'Delete Shoes' }))
+    const real = store.addExpense
+    store.addExpense = vi.fn(async () => { throw new StoreError('offline') })
+    await user.click(await screen.findByRole('button', { name: 'Undo' }))
+    expect(await screen.findByText(/^Couldn’t bring it back/)).toBeVisible()
+    expect(state.ledger.expenses).toEqual([])
+    store.addExpense = real
+    await user.click(button('Undo'))
+    await waitFor(() => expect(state.ledger.expenses).toHaveLength(1))
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull()
+  })
+
+  it('suggests names used before', async () => {
+    const { spend, open } = await openApp()
+    await spend('Restaurants', 500, { name: 'Dinner' })
+    open()
+    const name = await screen.findByLabelText(/^Name/)
+    const suggestions = document.getElementById(name.getAttribute('list')!)!
+    expect([...suggestions.querySelectorAll('option')].map((o) => o.value)).toEqual(['Dinner'])
   })
 
   it('leaves an expense from an earlier month out of this month', async () => {
@@ -236,7 +262,7 @@ describe('group and category', () => {
 })
 
 describe('editing', () => {
-  it('changes and deletes an expense, asking first', async () => {
+  it('changes and deletes an expense, which can be brought back', async () => {
     const { user, state, spend, open } = await openApp()
     const { id } = await spend('Shoes', 6500, { name: 'Running shoes', description: 'Old pair' })
     location.hash = `#/expense/${id}`
@@ -256,9 +282,12 @@ describe('editing', () => {
     expect(deleteButton.compareDocumentPosition(screen.getByLabelText('Amount')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull()
     await user.click(deleteButton)
-    expect(state.ledger.expenses).toHaveLength(1)
-    await user.click(button('Delete'))
     await waitFor(() => expect(state.ledger.expenses).toEqual([]))
+    // Back on the list it was opened from, with a way to take the delete back.
+    expect(await screen.findByRole('button', { name: 'Add expense' })).toBeVisible()
+    expect(screen.getByText('Deleted Running shoes, $70')).toBeVisible()
+    await user.click(button('Undo'))
+    expect(await thisMonthRow(/Running shoes/)).toHaveTextContent('$70')
   })
 })
 const thisMonthRow = (name: RegExp) => screen.findByRole('link', { name })
@@ -270,27 +299,31 @@ describe('reports', () => {
     await spend('Shoes', 6500, { name: 'Running shoes', description: 'Old pair worn out' })
     await spend('Bike servicing', 3500)
     open()
-    expect(await screen.findByText('$200')).toBeVisible()
+    expect((await screen.findByText('Total spent')).parentElement).toHaveTextContent('$200')
     expect(screen.getByText('Without Occasional').parentElement).toHaveTextContent('$100')
     await user.click(screen.getByRole('link', { name: /^Occasional/ }))
     expect(await screen.findByText('2 purchases')).toBeVisible()
     const purchases = screen.getByRole('list', { name: 'Purchases' })
     expect(within(purchases).getByRole('link', { name: /Running shoes/ })).toHaveTextContent(/Shoes · Old pair worn out/)
     // With no name the category is the title, so the second line gives the group.
-    expect(within(purchases).getByRole('link', { name: /Bike servicing/ })).toHaveTextContent(/· Occasional/)
+    expect(within(purchases).getByRole('link', { name: /Bike servicing/ })).toHaveTextContent('Bike servicingOccasional')
     await user.click(button(/^Bike servicing/))
     expect(within(purchases).getAllByRole('link')).toHaveLength(1)
   })
 
-  it('lists the latest purchases of the month, the last added first and at most five', async () => {
+  it('lists the month’s purchases under their day with its total, the last added first', async () => {
     const { spend, open } = await openApp({ path: '/month' })
     const month = TODAY.slice(0, 8)
     for (const name of ['a', 'b', 'c', 'd', 'e', 'f'])
       await spend('Groceries', 100, { name, date: `${month}01`, id: `id-${name}` })
     open()
-    const rows = within(await screen.findByRole('list', { name: 'Purchases' })).getAllByRole('link')
-    expect(rows).toHaveLength(5)
+    const list = within(await screen.findByRole('list', { name: 'Purchases' }))
+    const rows = list.getAllByRole('link')
+    expect(rows).toHaveLength(6)
     expect(rows[0]).toHaveAttribute('href', expect.stringContaining('id-f'))
+    const days = list.getAllByRole('heading', { level: 3 })
+    expect(days).toHaveLength(1)
+    expect(days[0]!.parentElement).toHaveTextContent('$6')
   })
 
   it('shows changes made on another device when the app comes back into view', async () => {

@@ -1,7 +1,7 @@
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--page); color: var(--ink); -webkit-font-smoothing: antialiased; }
 body:has(.menu-open) { overflow: hidden; }
-h1, h2, p, ul, ol { margin: 0; padding: 0; }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
 h1 { font-size: 1.5rem; line-height: 1.25; font-weight: 700; letter-spacing: -.01em; }
 h2 { font-size: 1.0625rem; line-height: 1.4; font-weight: 700; }
 ul, ol { list-style: none; }
@@ -49,7 +49,6 @@ small { display: block; font-size: .8125rem; font-weight: 400; color: var(--soft
 /* Not clipped like other cards, so the save button can stay in view while the form scrolls. */
 .card.entry { display: grid; gap: 14px; width: 100%; max-width: 520px; padding: 18px 16px; overflow: visible; }
 .page-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.page-head .confirm { flex: 1 1 100%; }
 .home .entry { max-width: none; margin-top: -78px; }
 
 /* Where this page leads back to. The menu already covers the top-level pages on a wide screen. */
@@ -59,6 +58,15 @@ small { display: block; font-size: .8125rem; font-weight: 400; color: var(--soft
   font: inherit; font-size: .9375rem; font-weight: 600; text-decoration: none; cursor: pointer;
 }
 .back .icon { width: 18px; height: 18px; }
+
+/* What was just removed, with Undo. At the top, clear of the save button pinned to the bottom. */
+.undo-slot { position: fixed; z-index: 5; inset: calc(64px + env(safe-area-inset-top)) 12px auto; display: flex; justify-content: center; pointer-events: none; }
+.undo-bar {
+  display: flex; align-items: center; gap: 4px; width: 100%; max-width: 460px; padding: 6px 4px 6px 16px; pointer-events: auto;
+  border-radius: var(--radius); background: var(--toast); color: var(--on-toast); font-weight: 500; box-shadow: 0 6px 20px rgb(8 12 30 / .25);
+}
+.undo-bar .undo { min-height: var(--tap); padding: 0 12px; border: 0; background: none; color: var(--toast-action); font-weight: 700; }
+.undo-bar :focus-visible { outline-color: var(--toast-action); }
 
 .gate { display: grid; align-content: center; gap: 16px; min-height: 100dvh; max-width: 380px; margin: 0 auto; padding: 24px; }
 .gate h1 { font-size: 2.25rem; color: var(--main-ink); }
@@ -72,6 +80,7 @@ small { display: block; font-size: .8125rem; font-weight: 400; color: var(--soft
 @media (min-width: 900px) {
   .shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100dvh; }
   .topbar, .backdrop, .menu .close, .back.to-home { display: none; }
+  .undo-slot { top: 16px; left: calc(248px + 12px); }
   .menu { position: sticky; top: 0; width: auto; height: 100dvh; padding: 24px 14px; border-right: 1px solid var(--line); transform: none; visibility: visible; }
   .menu-head { min-height: var(--tap); padding-bottom: 14px; }
   .shell main { width: 100%; padding: 32px; gap: 24px; }
